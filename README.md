@@ -77,6 +77,8 @@ python3 web/server.py
 ```
 Open **`http://localhost:8000`** in any web browser.
 
+**Deploying to Cloudflare:** the site can also run on Cloudflare, with the frontend on Pages and the compiler API on a Python Worker. See [`cloudflare/README.md`](./cloudflare/README.md) for the build and deploy steps.
+
 Optional environment variables for deployments:
 
 | Variable | Purpose |

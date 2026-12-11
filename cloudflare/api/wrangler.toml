@@ -1,0 +1,9 @@
+# Cloudflare Python Worker: the C-- compiler API.
+# Build first (copies cmm/ into src/):  python3 cloudflare/build.py
+name = "cmm-api"
+main = "src/entry.py"
+compatibility_date = "2025-11-01"
+compatibility_flags = ["python_workers"]
+
+[observability]
+enabled = true

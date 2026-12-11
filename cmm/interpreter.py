@@ -189,8 +189,14 @@ class Interpreter:
             pass
 
         t = threading.Thread(target=_worker)
-        t.start()
-        t.join()
+        try:
+            t.start()
+        except RuntimeError:
+            # No OS threads (e.g. Pyodide / Cloudflare Python Workers): run on the
+            # current stack instead.
+            _worker()
+        else:
+            t.join()
 
         if err:
             raise err[0]

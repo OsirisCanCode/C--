@@ -1,0 +1,9 @@
+# Cloudflare Pages: the C-- website. /api/* is forwarded to the cmm-api Worker.
+# Build first:  python3 cloudflare/build.py --site-url https://<project>.pages.dev
+name = "cmm-studio"
+pages_build_output_dir = "./dist"
+compatibility_date = "2025-11-01"
+
+[[services]]
+binding = "API"
+service = "cmm-api"
