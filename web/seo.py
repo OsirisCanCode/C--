@@ -25,7 +25,7 @@ WEB_DIR = Path(__file__).resolve().parent
 TEMPLATE_DIR = WEB_DIR / "templates"
 CONTENT_DIR = WEB_DIR / "content"
 
-DEFAULT_SITE_URL = "https://web-production-c8ddc.up.railway.app"
+DEFAULT_SITE_URL = "https://cmm-lang.ronitmexson9.workers.dev"
 SITE_URL = os.environ.get("SITE_URL", DEFAULT_SITE_URL).rstrip("/")
 
 SITE_NAME = "C-- (C Minus Minus)"
@@ -376,7 +376,7 @@ def render_page(page: Page, indexable: bool = True, section_html: Optional[str] 
     out = out.replace("{{@SECTIONS}}", "\n".join(s.rstrip("\n") for s in sections))
     if page.tab == "learn":
         out = out.replace("</head>", f'    <script src="/learn.js?v={asset_version("learn.js")}" defer></script>\n</head>', 1)
-    for name in ("style.css", "app.js"):
+    for name in ("style.css", "runtime.js", "app.js"):
         out = out.replace(f"{{{{@ASSET:{name}}}}}", f"/{name}?v={asset_version(name)}")
     return _mark_active_nav(out, page.tab)
 

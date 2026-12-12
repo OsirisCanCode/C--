@@ -33,19 +33,22 @@ const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-re
 
 async function learnPost(endpoint, body) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
+    const timer = setTimeout(() => controller.abort("timeout"), 60000);
     try {
-        const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-            signal: controller.signal
-        });
-        return await res.json();
+        const { data } = await window.cmmApi.post(endpoint, body, { signal: controller.signal });
+        return data;
     } finally {
         clearTimeout(timer);
     }
 }
+
+// The in-browser compiler takes a few seconds to start the first time
+const STARTING = "Starting the compiler in your browser (first run only)…";
+const starting = () => window.cmmApi.mode === "browser" && !window.cmmApi.ready();
+
+const UNREACHABLE = window.cmmApi && window.cmmApi.mode === "browser"
+    ? "The in-browser compiler could not start or took too long. Reload the page to try again."
+    : "Could not reach the C-- server. Start it with: python3 web/server.py";
 
 function keysOf(el) {
     return (el.getAttribute("data-keys") || "").split(/\s+/).filter(Boolean);
@@ -150,6 +153,12 @@ function initLesson(view) {
 
     initExamples(view);
     initCallouts(view);
+    // A lesson page will run code, so start loading the in-browser compiler once the page is idle
+    if (window.cmmApi.warm) {
+        const warm = () => window.cmmApi.warm();
+        if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 });
+        else setTimeout(warm, 1500);
+    }
     const bench = initWorkbench(view, { track, lessonSlug, lessonTitle, onSolved: paintProgress });
     paintProgress();
 
@@ -171,6 +180,7 @@ function initExamples(view) {
             runBtn.classList.add("is-loading");
             runBtn.disabled = true;
             fig.classList.remove("ran-ok", "ran-err");
+            if (starting()) out.textContent = STARTING;
             try {
                 const data = await learnPost("/api/run", { code: source, stdin, help_enabled: true });
                 if (data.success) {
@@ -181,7 +191,7 @@ function initExamples(view) {
                     fig.classList.add("ran-err");
                 }
             } catch {
-                out.textContent = "Could not reach the C-- server. Start it with: python3 web/server.py";
+                out.textContent = UNREACHABLE;
                 fig.classList.add("ran-err");
             } finally {
                 runBtn.classList.remove("is-loading");
@@ -398,7 +408,7 @@ function initWorkbench(view, ctx) {
         runOut.hidden = false;
         runOut.classList.remove("is-err");
         runOutIn.textContent = stdin ? "with the first test's input" : "no input";
-        runOutText.textContent = "Running…";
+        runOutText.textContent = starting() ? STARTING : "Running…";
         try {
             const data = await learnPost("/api/run", { code: input.value, stdin, help_enabled: true });
             if (data.success) {
@@ -409,7 +419,7 @@ function initWorkbench(view, ctx) {
             }
         } catch {
             runOut.classList.add("is-err");
-            runOutText.textContent = "Could not reach the C-- server. Start it with: python3 web/server.py";
+            runOutText.textContent = UNREACHABLE;
         } finally {
             runBtn.classList.remove("is-loading");
             runBtn.disabled = false;
@@ -436,6 +446,7 @@ function initWorkbench(view, ctx) {
         submitBtn.disabled = true;
         word.setAttribute("data-verdict", "running");
         word.textContent = "Judging…";
+        if (starting()) sum.textContent = STARTING;
         let data;
         try {
             data = await learnPost("/api/grade", { track: ctx.track, lesson: ctx.lessonSlug, exercise: current, code: input.value });
@@ -448,7 +459,7 @@ function initWorkbench(view, ctx) {
         if (!data || !data.success) {
             word.setAttribute("data-verdict", "error");
             word.textContent = "Not judged";
-            sum.textContent = "Could not reach the C-- server. Start it with: python3 web/server.py";
+            sum.textContent = UNREACHABLE;
             return;
         }
         progress.attempt(key());

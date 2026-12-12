@@ -45,7 +45,7 @@ Production scores will differ slightly with network latency and the hosting regi
 
 1. Go to <https://search.google.com/search-console> and click **Add property**.
 2. Choose **URL prefix** and enter the exact site URL, for example
-   `https://web-production-c8ddc.up.railway.app/`.
+   `https://cmm-lang.ronitmexson9.workers.dev/`.
 3. Choose **HTML tag** verification. Copy only the `content` value from the tag Google shows,
    for example `abc123...`.
 4. In Railway, add the environment variable `GOOGLE_SITE_VERIFICATION` with that value and redeploy.
