@@ -1450,14 +1450,7 @@ async function postJson(endpoint, body) {
     state.inflight = controller;
     const timeout = setTimeout(() => controller.abort("timeout"), 30000);
     try {
-        const res = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-            signal: controller.signal
-        });
-        const data = await res.json();
-        return { data, status: res.status };
+        return await window.cmmApi.post(endpoint, body, { signal: controller.signal });
     } finally {
         clearTimeout(timeout);
         if (state.inflight === controller) state.inflight = null;
@@ -1684,13 +1677,11 @@ function initActionButtons() {
 }
 
 async function requestCheck(code, { live = false } = {}) {
+    // In-browser compiler: live checks only where the editor is in view, so other pages never load it
+    if (live && window.cmmApi.mode === "browser" && state.currentTab !== "playground") return null;
     if (state.checkEndpoint) {
         const { data, status } = live
-            ? await fetch("/api/check", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ code, help_enabled: true })
-            }).then(async r => ({ data: await r.json(), status: r.status }))
+            ? await window.cmmApi.post("/api/check", { code, help_enabled: true })
             : await postJson("/api/check", { code, help_enabled: true });
         if (status !== 404) return data;
         state.checkEndpoint = false;
@@ -2012,15 +2003,13 @@ function markBackend(online) {
     statusLabel.textContent = online ? "Online" : "Offline";
     statusDot.className = `status-dot ${online ? "online" : "offline"}`;
     $("connection-status").title = online
-        ? "Compiler backend online"
+        ? (window.cmmApi.mode === "browser" ? "The C-- compiler runs in your browser" : "Compiler backend online")
         : "Compiler backend unreachable (static mode). Start it with: python3 web/server.py";
 }
 
 async function checkBackendHealth() {
     try {
-        const res = await fetch("/api/presets", { cache: "no-store" });
-        if (!res.ok) throw new Error("Bad response");
-        activePresets = await res.json();
+        activePresets = await window.cmmApi.presets();
         markBackend(true);
         scheduleLiveCheck();
     } catch {

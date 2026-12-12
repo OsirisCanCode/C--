@@ -7,7 +7,7 @@
 **A high-assurance, statically checked imperative programming language designed on the principle of *"Safety by Removal"* — version 0.2.0.**
 
 [![CI Matrix](https://github.com/ronitmexson2924/C--/actions/workflows/ci.yml/badge.svg)](https://github.com/ronitmexson2924/C--/actions)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Railway%20Cloud-success.svg)](https://web-production-c8ddc.up.railway.app)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Cloudflare-success.svg)](https://cmm-lang.ronitmexson9.workers.dev)
 [![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Zero Runtime Dependencies](https://img.shields.io/badge/dependencies-0%20external-brightgreen.svg)](#prerequisites)
@@ -74,7 +74,9 @@ C-- includes a zero-dependency web playground and interactive compiler explorer 
 
 ### Live Online Playground
 Try C-- directly in your browser without local installation:  
-🌐 **[Open Live Web Studio (Hosted on Railway)](https://web-production-c8ddc.up.railway.app)**
+🌐 **[Open Live Web Studio (Hosted on Cloudflare)](https://cmm-lang.ronitmexson9.workers.dev)**
+
+The hosted site is static: the C-- compiler runs in your browser through Pyodide (Python compiled to WebAssembly), so programs never leave your machine. The first run takes a few seconds while the compiler loads.
 
 ### Launching Locally
 ```bash
@@ -87,12 +89,22 @@ Optional environment variables for deployments:
 | Variable | Purpose |
 |:---|:---|
 | `PORT` | Port to listen on (Railway/Render set this automatically). |
-| `SITE_URL` | Public origin used in canonical URLs, Open Graph tags, JSON-LD, and the sitemap (default: `https://web-production-c8ddc.up.railway.app`). |
+| `SITE_URL` | Public origin used in canonical URLs, Open Graph tags, JSON-LD, and the sitemap (default: `https://cmm-lang.ronitmexson9.workers.dev`). |
 | `GOOGLE_SITE_VERIFICATION` | Google Search Console verification token, emitted as a `<meta>` tag. |
 | `GOOGLE_SITE_VERIFICATION_FILE` | Alternative: the `googleXXXX.html` file name to serve for HTML-file verification. |
 | `BING_SITE_VERIFICATION` | Bing Webmaster Tools verification token. |
 
 See [`SEO_CHECKLIST.md`](SEO_CHECKLIST.md) for search-engine setup.
+
+### Deploying to Cloudflare
+The live site is a Cloudflare Worker that serves only static files (`wrangler.jsonc`). `scripts/build_static.py` pre-renders every page with the same templates as `web/server.py`, bundles the compiler for the browser, and downloads a pinned, checksum-verified Pyodide into `.cache/`:
+
+```bash
+SITE_URL=https://cmm-lang.ronitmexson9.workers.dev python3 scripts/build_static.py
+npx wrangler deploy
+```
+
+`/api/*` requests are answered in the browser by `web/py/worker.js`, which runs the same `web/compiler_service.py` as the Python server.
 
 ### Key Capabilities of the Web Studio
 - **Server-Rendered Pages:** `/` (overview), `/playground`, `/architecture`, `/pipeline`, `/reference`, and `/about` each have their own URL, metadata, and structured data, and work without JavaScript. In the browser they switch instantly via the History API, with back/forward support. Old `/#section` links redirect automatically.

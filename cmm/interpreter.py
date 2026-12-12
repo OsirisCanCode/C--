@@ -225,9 +225,14 @@ class Interpreter:
 
         err: list[BaseException] = []
 
+        # In a browser (Pyodide) there are no threads and the WebAssembly stack is
+        # small, so run inline and turn a Python stack overflow into R007.
+        in_browser = sys.platform == "emscripten"
+
         def _worker() -> None:
             try:
-                sys.setrecursionlimit(50000)
+                if not in_browser:
+                    sys.setrecursionlimit(50000)
                 self._call_depth = 0
                 # Module-level constants, evaluated once in source order (v0.3)
                 self._envs = []
@@ -237,17 +242,24 @@ class Interpreter:
                 self._call_function(main_func, [], main_func.line, main_func.col)
             except ReturnSignal:
                 pass
+            except RecursionError:
+                err.append(CmmRuntimeError(
+                    "R007", f"call depth limit exceeded ({self._call_depth})", main_func.line, main_func.col,
+                    details={"limit": self._call_depth}))
             except BaseException as e:
                 err.append(e)
 
-        try:
-            threading.stack_size(256 * 1024 * 1024)
-        except (ValueError, OverflowError):
-            pass
+        if in_browser:
+            _worker()
+        else:
+            try:
+                threading.stack_size(256 * 1024 * 1024)
+            except (ValueError, OverflowError):
+                pass
 
-        t = threading.Thread(target=_worker)
-        t.start()
-        t.join()
+            t = threading.Thread(target=_worker)
+            t.start()
+            t.join()
 
         if err:
             raise err[0]

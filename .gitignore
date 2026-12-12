@@ -39,3 +39,7 @@ demo
 demo.c
 demo_bin
 
+
+# Downloaded build inputs (Pyodide) and Cloudflare local state
+.cache/
+.wrangler/
