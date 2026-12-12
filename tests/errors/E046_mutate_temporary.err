@@ -1,0 +1,11 @@
+E046_mutate_temporary.cmm:3:30: semantic error: mutating method 'pop' can only be called on a variable, not on a temporary value
+  |
+3 |     let last = "a b".words().pop();
+  |                              ^^^
+what went wrong:
+  The method 'pop' changes the value it is called on, but here that value is
+  a temporary result that is thrown away.
+how to fix:
+  Store the value in a 'mut' variable first, then call 'pop' on that
+  variable.
+      mut items = list<int>();

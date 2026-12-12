@@ -1,0 +1,5 @@
+module substring_reversed;
+
+fn main() {
+    print("ab".substring(2, 1));
+}

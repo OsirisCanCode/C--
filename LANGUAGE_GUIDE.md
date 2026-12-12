@@ -20,6 +20,7 @@ Welcome to the **C-- Language Guide**. This document serves as the practical pro
 8. [Compiler Diagnostics & Error Rectification](#8-compiler-diagnostics--error-rectification)
 9. [Execution Modes: Interpreter vs C99 Transpiler](#9-execution-modes-interpreter-vs-c99-transpiler)
 10. [Idiomatic Code Recipes](#10-idiomatic-code-recipes)
+11. [v0.3 Algorithms Edition: Loops, Maps, Sets, Structs & Strings](#11-v03-algorithms-edition-loops-maps-sets-structs--strings)
 
 ---
 
@@ -342,22 +343,25 @@ cmm run program.cmm --max-steps 10000
 ```
 
 ### B. High-Performance C99 Transpiler
-Translates C-- into clean, standard ISO C99 code that compiles cleanly with zero warnings:
+Translates any C-- program into one standard ISO C99 file that compiles with zero warnings and behaves exactly like `cmm run`:
 ```bash
 # 1. Transpile C-- to ISO C99
 cmm transpile program.cmm -o program.c
 
 # 2. Compile natively with GCC or Clang (warning-free guarantee)
-cc -std=c99 -Wall -Werror -pedantic program.c -o program
+cc -std=c99 -O2 -Wall -Wextra -pedantic -Werror program.c -o program -lm
 
 # 3. Run native binary
-./program
+./program < input.txt
 ```
 
 #### Transpiler Guarantees:
-* **Zero Heap Allocations**: Never emits `malloc`, `calloc`, or `free`. Variables reside entirely on the native execution stack.
-* **Checked Arithmetic Lowering**: Math operations lower to checked static inline functions (`cmm_add`, `cmm_sub`, `cmm_mul`, `cmm_div`, etc.) that trap on 64-bit overflow and division-by-zero, mirroring interpreter behavior exactly.
-* **String Safety**: Emits byte-escaped hexadecimal string literals (`\xNN`), preventing format-string injection and literal breakouts.
+* **Whole language**: Strings, all collection kinds (nested too), maps and sets, structs, `for (x in ...)`, `switch`, `break`/`continue`, constants and every built-in function and method.
+* **Parity with the interpreter**: Same stdout, same runtime diagnostics with explanations, same exit codes. The test suite checks this for every example, the algorithm suite and dozens of runtime-error programs.
+* **Checked everything**: Arithmetic lowers to checked helpers (`cmm_add`, `cmm_mul`, `cmm_div`, ...) that trap on 64-bit overflow and division by zero. Indexing, pops, map lookups, sizes and conversions are checked as well.
+* **Memory-safe runtime**: Collections, strings and structs are reference-counted with copy-on-write, which keeps value semantics cheap and frees memory deterministically. Programs run clean under AddressSanitizer, UndefinedBehaviorSanitizer and leak checks.
+* **String safety**: String literals are emitted with byte escapes (`\xNN`), which prevents format-string injection and literal breakouts.
+* **Interpreter-only**: The `--max-steps` limit (R005). Native binaries have no step budget.
 
 ---
 
@@ -428,3 +432,68 @@ fn main() {
     print(balance);
 }
 ```
+
+---
+
+## 11. v0.3 Algorithms Edition: Loops, Maps, Sets, Structs & Strings
+
+v0.3 adds the tools needed for real algorithm problems. The full requirements list and rules are in [`docs/LANGUAGE_GAP_ANALYSIS.md`](docs/LANGUAGE_GAP_ANALYSIS.md). Runnable examples are in [`examples/algorithms/`](examples/algorithms/).
+
+```c
+module recipes;
+
+const LIMIT = 100;
+
+struct Item {
+    name: string,
+    price: int,
+}
+
+fn main() {
+    // break / continue
+    for (mut i = 0; i < LIMIT; i += 1) {
+        if (i % 3 != 0) { continue; }
+        if (i > 9) { break; }
+        print(i);                                   // 0 3 6 9
+    }
+
+    // for-each over arrays, lists, sets, strings and map keys
+    mut total = 0;
+    for (x in [4, 5, 6]) { total += x; }
+    print("total = " + str(total));                 // string + and str()
+
+    // maps and sets
+    mut stock = map<string, int>();
+    stock["apple"] = 3;
+    stock["pear"] = stock.get_or("pear", 0) + 1;
+    for (fruit in stock) { print(fruit + ": " + str(stock[fruit])); }
+    mut seen = set<string>();
+    seen.add("apple");
+    print(seen.contains("apple"));                  // true
+
+    // nested collections
+    mut grid = array<array<int>>(2, array<int>(3, 0));
+    grid[1][2] = 7;
+    print(grid);                                    // [[0, 0, 0], [0, 0, 7]]
+
+    // structs (copied like every other value)
+    mut cart = list<Item>();
+    cart.push(Item { name: "pen", price: 2 });
+    cart[0].price += 1;
+    print(cart[0]);                                 // Item { name: "pen", price: 3 }
+
+    // string tools and parsing a line of input
+    let line = "  10 20 30 ";
+    mut sum = 0;
+    for (w in line.words()) { sum += parse_int(w); }
+    print(sum);                                     // 60
+    print("a,b".split(",").len());                  // 2
+
+    // math
+    print(max(3, 8) + abs(-2) + pow(2, 3));         // 18
+    print(sqrt(2.0));
+}
+```
+
+New built-ins: `str`, `to_int`, `to_float`, `ord`, `chr`, `abs`, `min`, `max`, `sqrt`, `pow`, `floor`, `ceil`, `join`.
+New methods: on strings `contains`, `find`, `starts_with`, `ends_with`, `substring`, `upper`, `lower`, `trim`, `split`, `words`, `replace`; on arrays and lists `sort`, `reverse`, `index_of`, `contains`; on maps `put`, `get`, `get_or`, `contains`, `remove`, `keys`, `values`, `len`, `is_empty`, `clear`; on sets `add`, `remove`, `contains`, `to_list`, `len`, `is_empty`, `clear`.

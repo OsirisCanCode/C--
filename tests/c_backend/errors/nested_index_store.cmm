@@ -1,0 +1,7 @@
+module nested_index_store;
+
+fn main() {
+    mut g = array<array<int>>(2, array<int>(2, 0));
+    print("before");
+    g[1][5] = 3;
+}

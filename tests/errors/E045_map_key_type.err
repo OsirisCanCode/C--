@@ -1,0 +1,9 @@
+E045_map_key_type.cmm:4:16: semantic error: map key must be string, got int
+  |
+4 |     print(ages[3]);
+  |                ^
+what went wrong:
+  This map uses string keys, but the key given is int.
+how to fix:
+  Use a key of type string. Use str(), to_int() or parse_int() to convert if
+  needed.

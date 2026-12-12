@@ -5,4 +5,5 @@ E026_unknown_method.cmm:4:5: semantic error: type array<int> has no method 'push
 what went wrong:
   Values of type array<int> do not have a method named 'push'.
 how to fix:
-  Use one of the supported methods for array<int>: len.
+  Use one of the supported methods for array<int>: contains, index_of, len,
+  reverse, sort.

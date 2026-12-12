@@ -1,0 +1,765 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-12T16:06:29.178181+00:00",
+  "title": "Design System: C--",
+  "extensions": {
+    "colorMeta": {
+      "zinc-ground": {
+        "role": "neutral",
+        "displayName": "Zinc Ground",
+        "canonical": "#09090b",
+        "tonalRamp": [
+          "#242428",
+          "#3e3e47",
+          "#575766",
+          "#6f6f86",
+          "#8c8ca0",
+          "#acacb9",
+          "#ceced4",
+          "#f2f2f3"
+        ],
+        "cssVar": "--bg (dark theme)"
+      },
+      "zinc-surface": {
+        "role": "neutral",
+        "displayName": "Zinc Surface",
+        "canonical": "#0f0f12",
+        "tonalRamp": [
+          "#242428",
+          "#3e3e46",
+          "#575765",
+          "#707085",
+          "#8d8da0",
+          "#adadb8",
+          "#ceced4",
+          "#f2f2f3"
+        ],
+        "cssVar": "--surface (dark theme)"
+      },
+      "zinc-raised": {
+        "role": "neutral",
+        "displayName": "Zinc Raised",
+        "canonical": "#17171b",
+        "tonalRamp": [
+          "#252528",
+          "#3f3f46",
+          "#585864",
+          "#717183",
+          "#8e8e9e",
+          "#adadb8",
+          "#cfcfd4",
+          "#f2f2f3"
+        ],
+        "cssVar": "--raised (dark theme)"
+      },
+      "zinc-hover": {
+        "role": "neutral",
+        "displayName": "Zinc Hover",
+        "canonical": "#1f1f24",
+        "tonalRamp": [
+          "#252528",
+          "#3f3f46",
+          "#595964",
+          "#727283",
+          "#8f8f9e",
+          "#aeaeb7",
+          "#cfcfd4",
+          "#f2f2f3"
+        ],
+        "cssVar": "--hover (dark theme)"
+      },
+      "code-well": {
+        "role": "neutral",
+        "displayName": "Code Well",
+        "canonical": "#0b0b0e",
+        "tonalRamp": [
+          "#242429",
+          "#3d3d48",
+          "#555567",
+          "#6d6d88",
+          "#8a8aa2",
+          "#ababba",
+          "#cdcdd5",
+          "#f1f1f3"
+        ],
+        "cssVar": "--code (dark theme)"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#1e1e23",
+        "tonalRamp": [
+          "#252528",
+          "#3f3f46",
+          "#595964",
+          "#727283",
+          "#8f8f9e",
+          "#aeaeb7",
+          "#cfcfd4",
+          "#f2f2f3"
+        ],
+        "cssVar": "--line (dark theme)"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#2a2a31",
+        "tonalRamp": [
+          "#252528",
+          "#3f3f46",
+          "#595964",
+          "#727283",
+          "#8f8f9e",
+          "#aeaeb7",
+          "#cfcfd4",
+          "#f2f2f3"
+        ],
+        "cssVar": "--line-2 (dark theme)"
+      },
+      "hairline-emphasis": {
+        "role": "neutral",
+        "displayName": "Hairline Emphasis",
+        "canonical": "#45454e",
+        "tonalRamp": [
+          "#252528",
+          "#404045",
+          "#5a5a63",
+          "#737381",
+          "#90909d",
+          "#afafb6",
+          "#cfcfd3",
+          "#f2f2f3"
+        ],
+        "cssVar": "--line-3 (dark theme)"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#f4f4f5",
+        "tonalRamp": [
+          "#252527",
+          "#404044",
+          "#5b5b62",
+          "#757580",
+          "#92929b",
+          "#afafb6",
+          "#d0d0d3",
+          "#f2f2f3"
+        ],
+        "cssVar": "--text (dark theme)"
+      },
+      "ink-secondary": {
+        "role": "neutral",
+        "displayName": "Ink Secondary",
+        "canonical": "#a8a8b2",
+        "tonalRamp": [
+          "#252528",
+          "#404045",
+          "#5a5a63",
+          "#747481",
+          "#90909d",
+          "#afafb6",
+          "#cfcfd3",
+          "#f2f2f3"
+        ],
+        "cssVar": "--text-2 (dark theme)"
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Ink Muted",
+        "canonical": "#8b8b95",
+        "tonalRamp": [
+          "#252527",
+          "#404044",
+          "#5b5b62",
+          "#75757f",
+          "#92929b",
+          "#b0b0b5",
+          "#d0d0d3",
+          "#f2f2f3"
+        ],
+        "cssVar": "--text-3 (dark theme)"
+      },
+      "ink-faint": {
+        "role": "neutral",
+        "displayName": "Ink Faint",
+        "canonical": "#80808a",
+        "tonalRamp": [
+          "#252527",
+          "#404044",
+          "#5b5b61",
+          "#76767f",
+          "#92929b",
+          "#b0b0b5",
+          "#d0d0d2",
+          "#f2f2f3"
+        ],
+        "cssVar": "--text-4 (dark theme)"
+      },
+      "signal-blue": {
+        "role": "primary",
+        "displayName": "Signal Blue",
+        "canonical": "#7c9cff",
+        "tonalRamp": [
+          "#111b3c",
+          "#152b6f",
+          "#1338aa",
+          "#0941eb",
+          "#3363fa",
+          "#7392f2",
+          "#b1c1f1",
+          "#ebeff9"
+        ],
+        "cssVar": "--accent (dark theme)"
+      },
+      "signal-blue-strong": {
+        "role": "primary",
+        "displayName": "Signal Blue Strong",
+        "canonical": "#9fb5ff",
+        "tonalRamp": [
+          "#111b3c",
+          "#152a6f",
+          "#1335aa",
+          "#093deb",
+          "#3360fa",
+          "#7390f2",
+          "#b1c0f1",
+          "#ebeef9"
+        ],
+        "cssVar": "--accent-strong (dark theme)"
+      },
+      "verdict-ok": {
+        "role": "semantic",
+        "displayName": "Verdict Green",
+        "canonical": "#4ade80",
+        "tonalRamp": [
+          "#173522",
+          "#23623a",
+          "#2a9350",
+          "#2cc965",
+          "#51dc84",
+          "#86dfa7",
+          "#bbe7cb",
+          "#edf7f1"
+        ],
+        "cssVar": "--ok (dark theme)"
+      },
+      "verdict-err": {
+        "role": "semantic",
+        "displayName": "Verdict Red",
+        "canonical": "#f87171",
+        "tonalRamp": [
+          "#3a1313",
+          "#6b1919",
+          "#a31a1a",
+          "#e11414",
+          "#f13c3c",
+          "#ec7979",
+          "#eeb4b4",
+          "#f9ecec"
+        ],
+        "cssVar": "--err (dark theme)"
+      },
+      "verdict-warn": {
+        "role": "semantic",
+        "displayName": "Verdict Amber",
+        "canonical": "#fbbf24",
+        "tonalRamp": [
+          "#3b2f12",
+          "#6e5617",
+          "#a77f15",
+          "#e7ab0d",
+          "#f7c136",
+          "#f0ce75",
+          "#f0dfb2",
+          "#f9f5eb"
+        ],
+        "cssVar": "--warn (dark theme)"
+      },
+      "syntax-keyword": {
+        "role": "syntax",
+        "displayName": "Syntax Keyword",
+        "canonical": "#9db4ff",
+        "tonalRamp": [
+          "#111b3c",
+          "#152a6f",
+          "#1336aa",
+          "#093eeb",
+          "#3361fa",
+          "#7391f2",
+          "#b1c0f1",
+          "#ebeef9"
+        ],
+        "cssVar": "--kw (dark theme)"
+      },
+      "syntax-type": {
+        "role": "syntax",
+        "displayName": "Syntax Type",
+        "canonical": "#d0b8ff",
+        "tonalRamp": [
+          "#1f113c",
+          "#34156f",
+          "#4613aa",
+          "#5609eb",
+          "#7633fa",
+          "#9e73f2",
+          "#c7b1f1",
+          "#f0ebf9"
+        ],
+        "cssVar": "--type (dark theme)"
+      },
+      "syntax-string": {
+        "role": "syntax",
+        "displayName": "Syntax String",
+        "canonical": "#86e1a3",
+        "tonalRamp": [
+          "#193322",
+          "#275e38",
+          "#318c4e",
+          "#36be62",
+          "#5ad381",
+          "#8cd9a5",
+          "#bee5ca",
+          "#eef7f1"
+        ],
+        "cssVar": "--str (dark theme)"
+      },
+      "syntax-number": {
+        "role": "syntax",
+        "displayName": "Syntax Number",
+        "canonical": "#f5b97a",
+        "tonalRamp": [
+          "#392714",
+          "#69431b",
+          "#9f601d",
+          "#dc7d19",
+          "#ec9940",
+          "#e9b47c",
+          "#edd2b5",
+          "#f8f2ec"
+        ],
+        "cssVar": "--num (dark theme)"
+      },
+      "syntax-function": {
+        "role": "syntax",
+        "displayName": "Syntax Function",
+        "canonical": "#7fd4e6",
+        "tonalRamp": [
+          "#183035",
+          "#245661",
+          "#2b7f91",
+          "#2eacc6",
+          "#53c2da",
+          "#87cede",
+          "#bbdfe7",
+          "#edf5f7"
+        ],
+        "cssVar": "--fn (dark theme)"
+      },
+      "syntax-comment": {
+        "role": "syntax",
+        "displayName": "Syntax Comment",
+        "canonical": "#8a8a96",
+        "tonalRamp": [
+          "#252527",
+          "#404045",
+          "#5a5a62",
+          "#747481",
+          "#91919c",
+          "#afafb6",
+          "#cfcfd3",
+          "#f2f2f3"
+        ],
+        "cssVar": "--cmt (dark theme)"
+      },
+      "light-ground": {
+        "role": "neutral",
+        "displayName": "Light Ground",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ],
+        "cssVar": "--bg (light theme)"
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "Light Surface",
+        "canonical": "#fafafa",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#969696",
+          "#b2b2b2",
+          "#d1d1d1",
+          "#f2f2f2"
+        ],
+        "cssVar": "--surface (light theme)"
+      },
+      "light-hairline": {
+        "role": "neutral",
+        "displayName": "Light Hairline",
+        "canonical": "#ebebee",
+        "tonalRamp": [
+          "#252528",
+          "#3f3f46",
+          "#585864",
+          "#717184",
+          "#8e8e9f",
+          "#adadb8",
+          "#ceced4",
+          "#f2f2f3"
+        ],
+        "cssVar": "--line (light theme)"
+      },
+      "light-ink": {
+        "role": "neutral",
+        "displayName": "Light Ink",
+        "canonical": "#09090b",
+        "tonalRamp": [
+          "#242428",
+          "#3e3e47",
+          "#575766",
+          "#6f6f86",
+          "#8c8ca0",
+          "#acacb9",
+          "#ceced4",
+          "#f2f2f3"
+        ],
+        "cssVar": "--text (light theme)"
+      },
+      "light-signal-blue": {
+        "role": "primary",
+        "displayName": "Signal Blue (light theme)",
+        "canonical": "#3355d6",
+        "tonalRamp": [
+          "#181e35",
+          "#243160",
+          "#2c4191",
+          "#2f4fc6",
+          "#5470d9",
+          "#889add",
+          "#bcc5e7",
+          "#edeff7"
+        ],
+        "cssVar": "--accent (light theme)"
+      },
+      "light-verdict-ok": {
+        "role": "semantic",
+        "displayName": "Verdict Green (light theme)",
+        "canonical": "#15803d",
+        "tonalRamp": [
+          "#173622",
+          "#22633a",
+          "#289551",
+          "#29cc66",
+          "#4fde84",
+          "#85e0a7",
+          "#bae8cb",
+          "#edf7f1"
+        ],
+        "cssVar": "--ok (light theme)"
+      },
+      "light-verdict-err": {
+        "role": "semantic",
+        "displayName": "Verdict Red (light theme)",
+        "canonical": "#dc2626",
+        "tonalRamp": [
+          "#361717",
+          "#632222",
+          "#952828",
+          "#cc2929",
+          "#df4e4e",
+          "#e18484",
+          "#e8baba",
+          "#f7eded"
+        ],
+        "cssVar": "--err (light theme)"
+      },
+      "light-verdict-warn": {
+        "role": "semantic",
+        "displayName": "Verdict Amber (light theme)",
+        "canonical": "#b45309",
+        "tonalRamp": [
+          "#3a2413",
+          "#6b3d19",
+          "#a3551a",
+          "#e16d14",
+          "#f18a3c",
+          "#ecab79",
+          "#eecdb4",
+          "#f9f1ec"
+        ],
+        "cssVar": "--warn (light theme)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Course hub title (44px); home hero runs 42px/680."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Lesson titles (34px); doc page titles 32px/650."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings in lessons and docs."
+      },
+      "verdict": {
+        "displayName": "Verdict",
+        "purpose": "The single grader verdict word, coloured by meaning."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Lesson prose, 68ch max."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default UI text for tools, tables, controls."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Buttons, tabs, breadcrumbs, metadata, sentence-case table headers."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "Editor, code figures, test data, diagnostics; ligatures off."
+      }
+    },
+    "shadows": [
+      {
+        "name": "lift",
+        "value": "0 1px 2px rgba(0,0,0,.5)",
+        "purpose": "Primary buttons only (light: rgba(0,0,0,.06))."
+      },
+      {
+        "name": "float",
+        "value": "0 24px 64px -12px rgba(0,0,0,.7), 0 0 0 1px var(--line-2)",
+        "purpose": "Modals, toasts, hero code window (light: 0 24px 64px -16px rgba(0,0,0,.22))."
+      },
+      {
+        "name": "focus-halo",
+        "value": "0 0 0 3px var(--accent-soft)",
+        "purpose": "Inputs and selects on focus, with a blue border."
+      },
+      {
+        "name": "callout-lit",
+        "value": "0 0 0 4px var(--accent-soft), 0 2px 8px -2px rgba(0,0,0,.5)",
+        "purpose": "A numbered callout while its pair is hovered or focused."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(.2,.7,.2,1)",
+        "purpose": "Default easing: view switches, nav indicator, progress fills, callouts."
+      },
+      {
+        "name": "state",
+        "value": ".14s ease",
+        "purpose": "Hover and colour transitions on controls and rows."
+      },
+      {
+        "name": "indicator",
+        "value": ".28s var(--ease)",
+        "purpose": "Header nav underline slide."
+      },
+      {
+        "name": "progress-fill",
+        "value": "transform .6s var(--ease)",
+        "purpose": "Unit bars and lesson progress track (scaleX via CSSOM)."
+      },
+      {
+        "name": "verdict-in",
+        "value": ".5s cubic-bezier(.16,1,.3,1) clip-path + blur reveal",
+        "purpose": "Verdict word arrival."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce disables all animation and transition",
+        "purpose": "Accessibility floor."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "wide",
+        "value": "1520px"
+      },
+      {
+        "name": "desktop",
+        "value": "1280px"
+      },
+      {
+        "name": "lesson-stack",
+        "value": "1100px"
+      },
+      {
+        "name": "tablet",
+        "value": "860px"
+      },
+      {
+        "name": "phone",
+        "value": "520px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Inverted-ink action: Run, Submit, Resume, Problem jump.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Submit</button>",
+      "css": ".ds-btn{height:30px;display:inline-flex;align-items:center;gap:7px;padding:0 12px;font-family: var(--ui, Inter, sans-serif);font-size:12.5px;font-weight:500;border:1px solid transparent;border-radius:6px;cursor:pointer;transition:background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s ease}.ds-btn-primary{background:var(--btn-bg,#f4f4f5);color:var(--btn-fg,#09090b);font-weight:600;box-shadow:var(--shadow-sm,0 1px 2px rgba(0,0,0,.5))}.ds-btn-primary:hover{background:var(--btn-hover,#fff)}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Raised zinc action with a hairline border.",
+      "html": "<button class=\"ds-btn2\">Reset code</button>",
+      "css": ".ds-btn2{height:30px;padding:0 12px;font-family: var(--ui, Inter, sans-serif);font-size:12.5px;font-weight:500;background:var(--raised,#17171b);color:var(--text,#f4f4f5);border:1px solid var(--line-2,#2a2a31);border-radius:6px;cursor:pointer;transition:background-color .14s ease,border-color .14s ease}.ds-btn2:hover{background:var(--hover,#1f1f24);border-color:var(--line-3,#45454e)}.ds-btn2:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Quiet tertiary action.",
+      "html": "<button class=\"ds-btn3\">Hint</button>",
+      "css": ".ds-btn3{height:30px;padding:0 12px;font-family: var(--ui, Inter, sans-serif);font-size:12.5px;font-weight:500;background:transparent;color:var(--text-2,#a8a8b2);border:1px solid transparent;border-radius:6px;cursor:pointer;transition:background-color .14s ease,color .14s ease}.ds-btn3:hover{background:var(--raised,#17171b);color:var(--text,#f4f4f5)}.ds-btn3:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:2px}"
+    },
+    {
+      "name": "Filter Input",
+      "kind": "input",
+      "refersTo": "input-filter",
+      "description": "Reference filter field with blue focus halo.",
+      "html": "<label class=\"ds-filter\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-3.5-3.5\"/></svg><input placeholder=\"Filter syntax\"></label>",
+      "css": ".ds-filter{display:flex;align-items:center;gap:8px;max-width:420px;height:36px;padding:0 12px;color:var(--text-3,#8b8b95);background:var(--surface,#0f0f12);border:1px solid var(--line-2,#2a2a31);border-radius:6px}.ds-filter:focus-within{border-color:var(--accent,#7c9cff);box-shadow:0 0 0 3px var(--accent-soft,rgba(124,156,255,.14))}.ds-filter input{flex:1;min-width:0;height:100%;background:none;border:0;outline:none;color:var(--text,#f4f4f5);font:13px var(--ui,Inter,sans-serif)}.ds-filter input::placeholder{color:var(--text-4,#80808a)}"
+    },
+    {
+      "name": "Header Nav",
+      "kind": "nav",
+      "refersTo": "nav-tab",
+      "description": "Centred header tabs with a 2px ink underline on the active tab.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\">Playground</a><a href=\"#\">Reference</a><a href=\"#\" class=\"is-active\">Learn</a><a href=\"#\">About</a></nav>",
+      "css": ".ds-nav{display:flex;gap:2px;height:52px;border-bottom:1px solid var(--line,#1e1e23)}.ds-nav a{position:relative;display:inline-flex;align-items:center;padding:0 12px;color:var(--text-3,#8b8b95);font-family: var(--ui, Inter, sans-serif);font-size:13px;font-weight:500;text-decoration:none;transition:color .14s ease}.ds-nav a:hover{color:var(--text-2,#a8a8b2)}.ds-nav a.is-active{color:var(--text,#f4f4f5)}.ds-nav a.is-active::after{content:\"\";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--text,#f4f4f5)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:-8px}"
+    },
+    {
+      "name": "Status Pill",
+      "kind": "chip",
+      "description": "Mono pill tinted by semantic state.",
+      "html": "<span class=\"ds-pill ds-ok\">ok · 12 ms</span> <span class=\"ds-pill ds-err\">2 errors</span>",
+      "css": ".ds-pill{display:inline-block;padding:0 8px;line-height:20px;font:500 10.5px var(--mono,'JetBrains Mono',monospace);font-variant-numeric:tabular-nums;border:1px solid;border-radius:4px}.ds-ok{color:var(--ok,#4ade80);border-color:color-mix(in srgb,var(--ok,#4ade80) 35%,transparent);background:color-mix(in srgb,var(--ok,#4ade80) 9%,transparent)}.ds-err{color:var(--err,#f87171);border-color:color-mix(in srgb,var(--err,#f87171) 35%,transparent);background:color-mix(in srgb,var(--err,#f87171) 9%,transparent)}"
+    },
+    {
+      "name": "Link Card",
+      "kind": "card",
+      "refersTo": "card-link",
+      "description": "Hairline card with a nudging arrow.",
+      "html": "<a href=\"#\" class=\"ds-card\"><span class=\"ds-card-v\">Language guide</span><span class=\"ds-card-s\">Every construct, with runnable examples</span><svg class=\"ds-card-a\" width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M7 17 17 7M8 7h9v9\"/></svg></a>",
+      "css": ".ds-card{position:relative;display:flex;flex-direction:column;gap:3px;padding:14px 40px 14px 16px;text-decoration:none;color:var(--text,#f4f4f5);background:var(--surface,#0f0f12);border:1px solid var(--line,#1e1e23);border-radius:10px;transition:background-color .14s ease,border-color .14s ease}.ds-card:hover{background:var(--raised,#17171b);border-color:var(--line-3,#45454e)}.ds-card-v{font:500 13px var(--ui,Inter,sans-serif)}.ds-card-s{font:12px var(--ui,Inter,sans-serif);color:var(--text-3,#8b8b95)}.ds-card-a{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--text-3,#8b8b95);transition:transform .14s ease,color .14s ease}.ds-card:hover .ds-card-a{color:var(--text,#f4f4f5);transform:translate(2px,calc(-50% - 2px))}.ds-card:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:2px}"
+    },
+    {
+      "name": "Numbered Callout",
+      "kind": "custom",
+      "refersTo": "callout",
+      "description": "Blue disc pairing a code line with its explaining sentence; aria-hidden, lights its pair on hover.",
+      "html": "<p class=\"ds-co-p\"><span class=\"ds-co\" aria-hidden=\"true\">1</span>The loop runs while <code>i &lt; n</code>.</p>",
+      "css": ".ds-co-p{font:16px/1.7 var(--ui,Inter,sans-serif);color:var(--text,#f4f4f5)}.ds-co-p code{font:500 .86em var(--mono,'JetBrains Mono',monospace);font-variant-ligatures:none;background:var(--raised,#17171b);border:1px solid var(--line,#1e1e23);padding:1px 5px;border-radius:4px}.ds-co{display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;margin-right:4px;border-radius:50%;background:var(--accent,#7c9cff);color:var(--btn-fg,#09090b);font:700 11px/1 var(--ui,Inter,sans-serif);vertical-align:1px;transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s cubic-bezier(.2,.7,.2,1)}.ds-co:hover{transform:scale(1.18);box-shadow:0 0 0 4px var(--accent-soft,rgba(124,156,255,.14))}"
+    },
+    {
+      "name": "Verdict Panel",
+      "kind": "custom",
+      "refersTo": "verdict-wrong-answer",
+      "description": "Verdict word plus test table (#, Test, Input, Expected, Your output, Result); test data never wraps.",
+      "html": "<div class=\"ds-v\"><div class=\"ds-vh\"><span class=\"ds-vw\">Wrong answer</span><span class=\"ds-vs\">2 of 3 tests passed</span></div><table class=\"ds-vt\"><thead><tr><th>#</th><th>Test</th><th>Input</th><th>Expected</th><th>Your output</th><th>Result</th></tr></thead><tbody><tr><td class=\"n\">1</td><td>Sample</td><td><pre>3\\n1 2 3</pre></td><td><pre>6</pre></td><td><pre>6</pre></td><td class=\"r\"><span class=\"ds-st ok\">Pass</span></td></tr><tr class=\"fail\"><td class=\"n\">2</td><td>Empty</td><td><pre>0</pre></td><td><pre>0</pre></td><td class=\"y\"><pre>-1</pre></td><td class=\"r\"><span class=\"ds-st bad\">Fail</span></td></tr></tbody></table></div>",
+      "css": ".ds-v{padding:16px 20px 18px;background:var(--surface,#0f0f12);font-family:var(--ui,Inter,sans-serif)}.ds-vh{display:flex;align-items:baseline;gap:4px 16px;flex-wrap:wrap}.ds-vw{font:700 24px/1.1 var(--ui,Inter,sans-serif);letter-spacing:-.02em;color:var(--err,#f87171)}.ds-vs{font-size:13px;color:var(--text-3,#8b8b95);font-variant-numeric:tabular-nums}.ds-vt{width:100%;margin-top:14px;border-collapse:collapse;font-size:12.5px}.ds-vt th{text-align:left;padding:6px 10px;font-weight:500;color:var(--text-3,#8b8b95);border-bottom:1px solid var(--line-2,#2a2a31);white-space:nowrap}.ds-vt td{padding:7px 10px;border-bottom:1px solid var(--line,#1e1e23);color:var(--text-2,#a8a8b2);vertical-align:top}.ds-vt pre{margin:0;font:12.5px/19px var(--mono,'JetBrains Mono',monospace);white-space:pre;font-variant-ligatures:none;color:var(--text,#f4f4f5)}.ds-vt .n{font-family:var(--mono,monospace);color:var(--text-4,#80808a);font-variant-numeric:tabular-nums}.ds-vt .r{text-align:right}.ds-vt tr.fail .y pre{color:var(--err,#f87171)}.ds-st{display:inline-flex;align-items:center;gap:6px;font-weight:600}.ds-st::before{content:\"\";width:7px;height:7px;border-radius:50%;background:currentColor}.ds-st.ok{color:var(--ok,#4ade80)}.ds-st.bad{color:var(--err,#f87171)}"
+    },
+    {
+      "name": "Resume Flag",
+      "kind": "custom",
+      "description": "'You stopped here' banner on the course hub.",
+      "html": "<div class=\"ds-res\"><span class=\"ds-flag\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22V4M4 4h12l-2 4 2 4H4\"/></svg></span><div><span class=\"ds-res-l\">You stopped here</span><a href=\"#\" class=\"ds-res-a\">Loops: while and for</a></div><button class=\"ds-res-b\">Resume</button></div>",
+      "css": ".ds-res{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:14px 14px 14px 18px;border:1px solid color-mix(in srgb,var(--accent,#7c9cff) 45%,var(--line-2,#2a2a31));background:var(--accent-soft,rgba(124,156,255,.14));border-radius:10px;font-family:var(--ui,Inter,sans-serif)}.ds-flag{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:var(--accent,#7c9cff);color:var(--btn-fg,#09090b)}.ds-res-l{display:block;font-size:12px;color:var(--text-2,#a8a8b2)}.ds-res-a{font-size:15px;font-weight:600;color:var(--text,#f4f4f5);text-decoration:none}.ds-res-a:hover{text-decoration:underline;text-underline-offset:3px}.ds-res-b{height:30px;padding:0 12px;font:600 12.5px var(--ui,Inter,sans-serif);background:var(--btn-bg,#f4f4f5);color:var(--btn-fg,#09090b);border:0;border-radius:6px;cursor:pointer}.ds-res-b:hover{background:var(--btn-hover,#fff)}.ds-res-b:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Compiler's Workbench",
+    "overview": "C-- looks like a well-kept instrument: a near-black zinc ground, hairline rules instead of boxes, one cool blue signal, and code shown exactly as it is typed. Nothing decorates. Every visible mark is either structure (a 1px rule, a tonal step from ground to surface to raised) or information (a diagnostic, a verdict, a progress fill). The density is that of a developer tool: 13px UI text, 30px controls, tight 4px steps. Long-form reading opens up to a 16px column with generous line height.\n\nThe course is the workbench's sharpest expression, a judge bench. A calm reading column sits beside an editor and a grader. The grader shows input, expected output and the learner's output side by side, then gives a single large verdict word. Colour there is never mood. Green, red and amber mean accepted, wrong and did-not-compile, and they appear nowhere else as ornament.\n\nDark is the default theme; a full light theme mirrors every token through `html[data-theme]`. Both are first-class.",
+    "keyCharacteristics": [
+      "Zinc tonal layering (ground, surface, raised, hover) with hairline borders; almost no shadow.",
+      "One accent, signal blue, for focus, callouts, progress and links.",
+      "Semantic colours (ok, err, warn) carry meaning only: verdicts, diagnostics, hints.",
+      "Inter for UI and reading; JetBrains Mono only for code, test data and diagnostics, never with ligatures.",
+      "Tabular numerals wherever numbers are compared: counts, line numbers, verdict tables."
+    ],
+    "rules": [
+      {
+        "name": "The Meaning-Only Rule",
+        "body": "Green, red and amber appear only when they report a result: a verdict, a diagnostic, a hint, a state. Never use them for decoration, category tags or emphasis.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Signal Rule",
+        "body": "Signal blue is the only accent. It marks attention (focus, callouts, progress, links), never large fills; the biggest blue areas on any screen are a 4px progress bar and a 34px flag disc.",
+        "section": "colors"
+      },
+      {
+        "name": "The Token-Only Rule",
+        "body": "Colours live in the theme tokens and nowhere else, so both themes stay complete. A new colour means a new token in both the dark and the light block.",
+        "section": "colors"
+      },
+      {
+        "name": "The Typed-As-Written Rule",
+        "body": "Code never uses ligatures: `->` and `<=` stay two characters. `liga` and `calt` are off on every `pre`, `code`, `kbd` and `textarea`, and again inside the course.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono-Means-Machine Rule",
+        "body": "JetBrains Mono is for code, test inputs and outputs, diagnostics, file names and line numbers. Headings, lesson prose and verdict words are Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Any number that sits in a column or is compared (line numbers, solved counts, test numbers, timings) uses tabular numerals.",
+        "section": "typography"
+      },
+      {
+        "name": "The Readable-Without-Script Rule",
+        "body": "Every server-rendered page reads without JavaScript. Script-only controls carry `js-only`, and the lesson workbench degrades to a readable problem sheet.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Surfaces at rest are flat. Use a tonal step or a hairline before you reach for a shadow, and use a shadow only for layers that float.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use the theme tokens for every colour and define any new token in both dark and light blocks.",
+      "Do keep green, red and amber for verdicts, diagnostics and hints only (The Meaning-Only Rule).",
+      "Do set code, test data and diagnostics in JetBrains Mono with ligatures off; set everything read as prose in Inter.",
+      "Do use tabular numerals for counts, line numbers and test tables.",
+      "Do separate regions with 1px hairlines and tonal steps before considering a shadow.",
+      "Do show test input, expected output and the learner's output side by side as mono `pre`, unwrapped and scrollable.",
+      "Do pass dynamic sizes through CSSOM or a class scale, because the server's CSP allows no inline style attributes.",
+      "Do keep the visible version at v0.2.0 until the maintainers bump it."
+    ],
+    "donts": [
+      "Don't put kicker or eyebrow labels above headings in the course.",
+      "Don't wrap test input or output; a wrapped line reads as a newline and makes the checker look unfair.",
+      "Don't use signal blue for large fills or a second accent beside it.",
+      "Don't enable ligatures in any code surface.",
+      "Don't add inline `style` attributes to server-rendered markup."
+    ]
+  }
+}

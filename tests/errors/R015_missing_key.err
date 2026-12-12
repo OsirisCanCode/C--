@@ -1,0 +1,12 @@
+R015_missing_key.cmm:4:15: runtime error: key "bob" not found in map
+  |
+4 |     print(ages["bob"]);
+  |               ^
+what went wrong:
+  The map does not contain "bob".
+how to fix:
+  Check with 'contains(...)' first, or use 'get_or(key, default)' to supply
+  a fallback value.
+      if (counts.contains(word)) {
+            print(counts[word]);
+      }

@@ -1,0 +1,8 @@
+E036_duplicate_struct.cmm:3:8: semantic error: struct 'P' is already defined
+  |
+3 | struct P { y: int }
+  |        ^
+what went wrong:
+  A struct named 'P' is already defined in this module.
+how to fix:
+  Rename one of the two structs so every struct name is unique.

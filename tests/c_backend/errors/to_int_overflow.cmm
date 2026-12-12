@@ -1,0 +1,5 @@
+module to_int_overflow;
+
+fn main() {
+    print(to_int(1.0e19));
+}

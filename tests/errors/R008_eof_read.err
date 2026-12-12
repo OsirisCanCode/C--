@@ -1,9 +1,8 @@
-R008_eof_read.cmm:3:5: semantic error: undefined function 'read_line'
+R008_eof_read.cmm:3:5: runtime error: end of input
   |
-3 |     read_line();
-  |     ^^^^^^^^^
+3 |     input();
+  |     ^
 what went wrong:
-  'read_line' is not a function that exists.
+  The program asked for input, but there is no more input.
 how to fix:
-  Check the spelling or define it with 'fn read_line(...) {{ ... }}'.
-      fn read_line() {}
+  Provide another line of input, or check how many times the program reads.

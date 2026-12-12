@@ -1,0 +1,52 @@
+module grid_bfs;
+
+// Shortest path through a maze with breadth-first search.
+// '#' is a wall, 'S' the start and 'E' the exit.
+// Shows: nested arrays, queue<int>, break, string indexing, const.
+
+const WALL = "#";
+const UNSEEN = -1;
+
+fn main() {
+    let maze = [
+        "S.#.....",
+        ".##.###.",
+        "....#...",
+        ".##...#E"
+    ];
+    let rows = maze.len();
+    let cols = maze[0].len();
+
+    mut dist = array<array<int>>(rows, array<int>(cols, UNSEEN));
+    mut todo = queue<int>();
+    dist[0][0] = 0;
+    todo.enqueue(0);
+
+    let dr = [1, -1, 0, 0];
+    let dc = [0, 0, 1, -1];
+    mut answer = UNSEEN;
+
+    while (!todo.is_empty()) {
+        let cell = todo.dequeue();
+        let r = cell / cols;
+        let c = cell % cols;
+        if (maze[r][c] == "E") {
+            answer = dist[r][c];
+            break;
+        }
+        for (mut k = 0; k < 4; k += 1) {
+            let nr = r + dr[k];
+            let nc = c + dc[k];
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+                continue;
+            }
+            if (maze[nr][nc] == WALL || dist[nr][nc] != UNSEEN) {
+                continue;
+            }
+            dist[nr][nc] = dist[r][c] + 1;
+            todo.enqueue(nr * cols + nc);
+        }
+    }
+
+    print("shortest path length: " + str(answer));
+}

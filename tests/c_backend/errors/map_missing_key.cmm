@@ -1,0 +1,6 @@
+module map_missing_key;
+
+fn main() {
+    let m = map<string, int>();
+    print(m["missing key"]);
+}

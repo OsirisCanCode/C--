@@ -1,0 +1,5 @@
+module const_index_out_of_range;
+const BAD = [1, 2][5];
+fn main() {
+    print("never");
+}

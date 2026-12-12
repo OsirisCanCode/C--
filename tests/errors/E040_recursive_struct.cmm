@@ -1,0 +1,3 @@
+module m;
+struct Node { value: int, next: Node }
+fn main() {}

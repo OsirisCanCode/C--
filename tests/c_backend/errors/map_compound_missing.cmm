@@ -1,0 +1,7 @@
+module map_compound_missing;
+
+fn main() {
+    mut m = map<bool, int>();
+    m[true] = 1;
+    m[false] += 2;
+}

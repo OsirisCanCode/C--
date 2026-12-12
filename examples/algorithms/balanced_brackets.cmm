@@ -1,0 +1,31 @@
+module balanced_brackets;
+
+// Checks bracket balance for several strings.
+// Shows: stack<string>, for-in over a string, map<string, string>,
+// early return from inside a for-in loop.
+
+fn is_balanced(text: string) -> bool {
+    mut closer_of = map<string, string>();
+    closer_of["("] = ")";
+    closer_of["["] = "]";
+    closer_of["{"] = "}";
+
+    mut open = stack<string>();
+    for (ch in text) {
+        if (closer_of.contains(ch)) {
+            open.push(closer_of[ch]);
+        } else if (ch == ")" || ch == "]" || ch == "}") {
+            if (open.is_empty() || open.pop() != ch) {
+                return false;
+            }
+        }
+    }
+    return open.is_empty();
+}
+
+fn main() {
+    let tests = ["(a[b]{c})", "([)]", "((())", "", "{[()()]}x"];
+    for (t in tests) {
+        print("\"" + t + "\" -> " + str(is_balanced(t)));
+    }
+}

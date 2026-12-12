@@ -32,11 +32,26 @@ including plain-language explanations and recommended fix actions.
 | `E024` | Semantic | Values of type <type> cannot be accessed with '[...]'. | No |
 | `E025` | Semantic | Positions inside '[...]' must be integers, but got <type>. | Yes |
 | `E026` | Semantic | Values of type <type> do not have a method named '<name>'. | No |
-| `E027` | Semantic | Every item in an array literal '[...]' must have the same primitive... | Yes |
+| `E027` | Semantic | Every item in an array literal '[...]' must have the same type. | Yes |
 | `E028` | Semantic | The method '<name>' changes the collection, but '<v>' is an immutab... | Yes |
 | `E029` | Semantic | Elements of '<v>' cannot be modified because it was declared with '... | Yes |
 | `E030` | Semantic | Text cannot be changed letter by letter in C--. | No |
 | `E031` | Semantic | The parameter '<name>' is listed more than once in this function's ... | No |
+| `E032` | Semantic | '<word>' jumps out of (or ahead in) a loop, but it is not inside an... | Yes |
+| `E033` | Semantic | A 'for (x in ...)' loop cannot walk through a value of type <type>. | Yes |
+| `E034` | Semantic | Type <type> cannot be used as a <kind>. | Yes |
+| `E035` | Semantic | There is no type named '<name>'. | Yes |
+| `E036` | Semantic | A struct named '<name>' is already defined in this module. | No |
+| `E037` | Semantic | Values of type <type> do not have a field named '<name>'. | No |
+| `E038` | Semantic | Creating a '<struct>' needs a value for every field, but '<name>' w... | No |
+| `E039` | Semantic | The field '<name>' appears more than once in '<struct>'. | No |
+| `E040` | Semantic | The struct '<name>' contains itself directly (<chain>), so a value ... | No |
+| `E041` | Semantic | A 'const' value is worked out before the program starts, so it cann... | Yes |
+| `E042` | Semantic | '<name>' is a constant (declared with 'const'), so it can never be ... | Yes |
+| `E043` | Semantic | The method '<name>' has to compare items, but <elem> values cannot ... | No |
+| `E044` | Semantic | The field '<name>' of '<struct>' holds <expected_type>, but the val... | No |
+| `E045` | Semantic | This map uses <expected_type> keys, but the key given is <got_type>. | No |
+| `E046` | Semantic | The method '<name>' changes the value it is called on, but here tha... | Yes |
 | `L001` | Lexical | The character '<formatted_char>' is not recognized in C-- code. | No |
 | `L002` | Lexical | This text starts with a quote but never ends. | Yes |
 | `L003` | Lexical | A backslash must be followed by one of the allowed letters, and '\<... | Yes |
@@ -63,10 +78,12 @@ including plain-language explanations and recommended fix actions.
 | `R012` | Runtime | You tried to take from an empty <kind>. | Yes |
 | `R013` | Runtime | A collection grew beyond the limit of 10,000,000 elements. | No |
 | `R014` | Runtime | An array was created with a negative size of <size>. | Yes |
+| `R015` | Runtime | The <kind> does not contain <key>. | Yes |
+| `R016` | Runtime | The built-in function '<name>' cannot work with this value: <reason>. | No |
 | `S001` | Syntax | At this spot C-- expected <expected>, but found <found>. | Yes |
 | `S003` | Syntax | '<word>' is a reserved word saved for future versions of C--. | No |
 | `S004` | Syntax | The code is nested more than 200 levels deep. | No |
-| `T001` | Transpilation | The C backend only supports the v0.1 feature subset and cannot comp... | No |
+| `T001` | Transpilation | The C backend cannot compile <feature>. Every valid C-- program is ... | No |
 
 ## Semantic Diagnostics (E001 – E031)
 
@@ -321,7 +338,7 @@ Remove the duplicate case or change its value.
 Values of type <type> cannot be accessed with '[...]'.
 
 **How to fix:**  
-Only strings, arrays, and lists can be indexed with '[position]'.
+Only strings, arrays, lists and maps can be indexed with '[...]'.
 
 ### `E025`
 
@@ -347,7 +364,7 @@ Use one of the supported methods for None: len.
 ### `E027`
 
 **What went wrong:**  
-Every item in an array literal '[...]' must have the same primitive type.
+Every item in an array literal '[...]' must have the same type.
 
 **How to fix:**  
 Make sure all elements have matching types, for example all int or all string.
@@ -398,6 +415,166 @@ The parameter '<name>' is listed more than once in this function's parameters.
 
 **How to fix:**  
 Give each parameter a distinct name.
+
+### `E032`
+
+**What went wrong:**  
+'<word>' jumps out of (or ahead in) a loop, but it is not inside any loop here.
+
+**How to fix:**  
+Move '<word>' inside a 'while', 'do', or 'for' loop, or remove it.
+
+**Example:**
+```cmm
+while (true) {
+      break;
+}
+```
+
+### `E033`
+
+**What went wrong:**  
+A 'for (x in ...)' loop cannot walk through a value of type <type>.
+
+**How to fix:**  
+Loop over an array, list, set, map (its keys) or string. For a stack or queue, take items out in a 'while' loop instead.
+
+**Example:**
+```cmm
+for (x in items) {
+      print(x);
+}
+```
+
+### `E034`
+
+**What went wrong:**  
+Type <type> cannot be used as a <kind>.
+
+**How to fix:**  
+Use int, string or bool for map keys and set elements.
+
+**Example:**
+```cmm
+map<string, int>()
+```
+
+### `E035`
+
+**What went wrong:**  
+There is no type named '<name>'.
+
+**How to fix:**  
+Define it first with 'struct <name> { ... }', or check the spelling of the type name.
+
+**Example:**
+```cmm
+struct Point { x: int }
+```
+
+### `E036`
+
+**What went wrong:**  
+A struct named '<name>' is already defined in this module.
+
+**How to fix:**  
+Rename one of the two structs so every struct name is unique.
+
+### `E037`
+
+**What went wrong:**  
+Values of type <type> do not have a field named '<name>'.
+
+**How to fix:**  
+Use one of the fields of this struct: (none).
+
+### `E038`
+
+**What went wrong:**  
+Creating a '<struct>' needs a value for every field, but '<name>' was not given.
+
+**How to fix:**  
+Add '<name>: <value>' inside the braces. C-- never fills in default values.
+
+### `E039`
+
+**What went wrong:**  
+The field '<name>' appears more than once in '<struct>'.
+
+**How to fix:**  
+Keep only one '<name>' entry.
+
+### `E040`
+
+**What went wrong:**  
+The struct '<name>' contains itself directly (<chain>), so a value of it could never be finished.
+
+**How to fix:**  
+Store the inner values in a list instead, for example 'children: list<<name>>'.
+
+### `E041`
+
+**What went wrong:**  
+A 'const' value is worked out before the program starts, so it cannot call '<name>'.
+
+**How to fix:**  
+Use only literals, operators and other constants in a 'const' value, or make it a 'let' variable inside a function.
+
+**Example:**
+```cmm
+const LIMIT = 100 * 1000;
+```
+
+### `E042`
+
+**What went wrong:**  
+'<name>' is a constant (declared with 'const'), so it can never be changed.
+
+**How to fix:**  
+Copy it into a 'mut' variable inside your function and change the copy.
+
+**Example:**
+```cmm
+mut local = LIMIT;
+```
+
+### `E043`
+
+**What went wrong:**  
+The method '<name>' has to compare items, but <elem> values cannot be compared in C--.
+
+**How to fix:**  
+Use '<name>' on collections of int, float, string or bool, or write a loop that compares the fields you care about.
+
+### `E044`
+
+**What went wrong:**  
+The field '<name>' of '<struct>' holds <expected_type>, but the value given is <got_type>.
+
+**How to fix:**  
+Give '<name>' a value of type <expected_type>. Use to_float(), to_int() or str() to convert.
+
+### `E045`
+
+**What went wrong:**  
+This map uses <expected_type> keys, but the key given is <got_type>.
+
+**How to fix:**  
+Use a key of type <expected_type>. Use str(), to_int() or parse_int() to convert if needed.
+
+### `E046`
+
+**What went wrong:**  
+The method '<name>' changes the value it is called on, but here that value is a temporary result that is thrown away.
+
+**How to fix:**  
+Store the value in a 'mut' variable first, then call '<name>' on that variable.
+
+**Example:**
+```cmm
+mut items = list<int>();
+items.push(1);
+```
 
 ## Lexical Diagnostics (L001 – L012)
 
@@ -709,6 +886,29 @@ Provide a non-negative size (0 or greater) when creating an array.
 array<int>(5, 0)
 ```
 
+### `R015`
+
+**What went wrong:**  
+The <kind> does not contain <key>.
+
+**How to fix:**  
+Check with 'contains(...)' first, or use 'get_or(key, default)' to supply a fallback value.
+
+**Example:**
+```cmm
+if (counts.contains(word)) {
+      print(counts[word]);
+}
+```
+
+### `R016`
+
+**What went wrong:**  
+The built-in function '<name>' cannot work with this value: <reason>.
+
+**How to fix:**  
+Check the value before calling '<name>'.
+
 ## Syntax Diagnostics (S001 – S004)
 
 ### `S001`
@@ -740,7 +940,7 @@ Split the inner part into a separate function.
 ### `T001`
 
 **What went wrong:**  
-The C backend only supports the v0.1 feature subset and cannot compile <feature>.
+The C backend cannot compile <feature>. Every valid C-- program is meant to transpile, so this is an internal limitation of the backend rather than a mistake in your program.
 
 **How to fix:**  
-Use the reference interpreter ('cmm run') to run programs using v0.2 features.
+Run the program with the reference interpreter ('cmm run') and report the construct that failed to transpile.

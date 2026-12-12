@@ -6,7 +6,7 @@ Covers:
 - Semantic Analyzer: E008-E031, return checks, collections, methods, shadowing
 - Interpreter: value semantics, methods, recursion limit R007, collections formatting
 - Runtime I/O: input(), parse_int(), parse_float(), R008-R014
-- C Backend rejection: T001
+- C Backend: user functions, collections and switch
 """
 
 import io
@@ -658,18 +658,12 @@ def test_c_backend_supports_user_defined_functions() -> None:
     assert "_cmm_foo" in c_code
     assert "return" in c_code
 
-def test_c_backend_rejects_v02_features() -> None:
+def test_c_backend_supports_v02_features() -> None:
+    # Collections and switch used to be rejected with T001; they now transpile.
+    src_coll = "module test; fn main() { let a = [1, 2]; print(a[1]); }"
+    c_code = generate_c(parse_src(src_coll), "test.cmm", src_coll.splitlines())
+    assert "cmm_seq_lit" in c_code
 
-    # Collections
-    src_coll = "module test; fn main() { let a = [1, 2]; }"
-    with pytest.raises(CmmError) as exc_info:
-        generate_c(parse_src(src_coll), "test.cmm", src_coll.splitlines())
-    assert exc_info.value.code == "T001"
-    assert "collections" in exc_info.value.message
-
-    # Switch
-    src_switch = "module test; fn main() { switch (1) { case 1: {} } }"
-    with pytest.raises(CmmError) as exc_info:
-        generate_c(parse_src(src_switch), "test.cmm", src_switch.splitlines())
-    assert exc_info.value.code == "T001"
-    assert "switch" in exc_info.value.message
+    src_switch = "module test; fn main() { switch (1) { case 1: { print(1); } } }"
+    c_code = generate_c(parse_src(src_switch), "test.cmm", src_switch.splitlines())
+    assert "if (_t1 == 1LL)" in c_code

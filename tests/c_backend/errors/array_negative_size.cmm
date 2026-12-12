@@ -1,0 +1,5 @@
+module array_negative_size;
+
+fn main() {
+    let a = array<int>(-3, 0);
+}

@@ -1,0 +1,5 @@
+module substring_long_line;
+
+fn main() {
+    let s = "héllo wörld, this is a fairly long line of text that keeps going and going so that the caret window kicks in";  let t = s.substring(3, 200);
+}

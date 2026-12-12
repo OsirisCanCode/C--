@@ -1,0 +1,43 @@
+module topo_sort;
+
+// Orders course prerequisites with Kahn's algorithm (topological sort).
+// Shows: map<string, list<string>>, map<string, int>, queue<string>,
+// split(), trim(), nested method calls on map values.
+
+fn main() {
+    let rules = ["intro -> data", "intro -> algo", "data -> db", "algo -> ml", "db -> ml"];
+
+    mut next = map<string, list<string>>();
+    mut indegree = map<string, int>();
+    for (rule in rules) {
+        let parts = rule.split("->");
+        let a = parts[0].trim();
+        let b = parts[1].trim();
+        if (!next.contains(a)) { next[a] = list<string>(); }
+        if (!next.contains(b)) { next[b] = list<string>(); }
+        next[a].push(b);
+        indegree[b] = indegree.get_or(b, 0) + 1;
+        if (!indegree.contains(a)) { indegree[a] = 0; }
+    }
+
+    mut ready = queue<string>();
+    for (course in indegree.keys()) {
+        if (indegree[course] == 0) { ready.enqueue(course); }
+    }
+
+    mut order = list<string>();
+    while (!ready.is_empty()) {
+        let c = ready.dequeue();
+        order.push(c);
+        for (d in next[c]) {
+            indegree[d] -= 1;
+            if (indegree[d] == 0) { ready.enqueue(d); }
+        }
+    }
+
+    if (order.len() == indegree.len()) {
+        print(join(order, " -> "));
+    } else {
+        print("cycle detected");
+    }
+}

@@ -1,0 +1,56 @@
+module dijkstra;
+
+// Single-source shortest paths on a weighted directed graph.
+// Shows: struct, array<list<Edge>>, nested method calls (adj[u].push),
+// field access, set<int>, const.
+
+const INF = 1000000000;
+
+struct Edge {
+    to: int,
+    weight: int,
+}
+
+fn add_edge(graph: array<list<Edge>>, from: int, to: int, weight: int) -> array<list<Edge>> {
+    mut g = graph;
+    g[from].push(Edge { to: to, weight: weight });
+    return g;
+}
+
+fn main() {
+    let n = 6;
+    mut adj = array<list<Edge>>(n, list<Edge>());
+    adj = add_edge(adj, 0, 1, 7);
+    adj = add_edge(adj, 0, 2, 9);
+    adj = add_edge(adj, 0, 5, 14);
+    adj = add_edge(adj, 1, 2, 10);
+    adj = add_edge(adj, 1, 3, 15);
+    adj = add_edge(adj, 2, 3, 11);
+    adj = add_edge(adj, 2, 5, 2);
+    adj = add_edge(adj, 3, 4, 6);
+    adj = add_edge(adj, 5, 4, 9);
+
+    mut dist = array<int>(n, INF);
+    mut done = set<int>();
+    dist[0] = 0;
+
+    while (done.len() < n) {
+        // pick the closest unfinished node (O(V^2) Dijkstra)
+        mut best = -1;
+        for (mut v = 0; v < n; v += 1) {
+            if (done.contains(v) || dist[v] == INF) { continue; }
+            if (best == -1 || dist[v] < dist[best]) { best = v; }
+        }
+        if (best == -1) { break; }
+        done.add(best);
+        for (e in adj[best]) {
+            if (dist[best] + e.weight < dist[e.to]) {
+                dist[e.to] = dist[best] + e.weight;
+            }
+        }
+    }
+
+    for (mut v = 0; v < n; v += 1) {
+        print("0 -> " + str(v) + ": " + str(dist[v]));
+    }
+}

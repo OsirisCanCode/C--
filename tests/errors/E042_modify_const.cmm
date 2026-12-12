@@ -1,0 +1,5 @@
+module m;
+const LIMIT = 10;
+fn main() {
+    LIMIT = 20;
+}

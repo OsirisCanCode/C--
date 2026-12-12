@@ -1,8 +1,10 @@
-E010_redefine_builtin.cmm:2:4: syntax error: expected identifier or 'main', found 'print'
+E010_redefine_builtin.cmm:2:1: semantic error: cannot redefine built-in function 'input'
   |
-2 | fn print() {}
-  |    ^^^^^
+2 | fn input() {}
+  | ^^^^^
 what went wrong:
-  At this spot C-- expected identifier or 'main', but found 'print'.
+  'input' is a built-in function that already exists, so you cannot define
+  your own with that name.
 how to fix:
-  Replace 'print' with identifier or 'main'.
+  Pick another name, for example 'input_value'.
+      fn input_value() {}

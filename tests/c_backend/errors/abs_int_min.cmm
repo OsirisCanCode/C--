@@ -1,0 +1,5 @@
+module abs_int_min;
+
+fn main() {
+    print(abs(-9223372036854775807 - 1));
+}

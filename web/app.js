@@ -167,6 +167,106 @@ fn main() {
     print(current);
 }
 `
+    },
+    "algorithms_bfs": {
+        "title": "08 — Algorithms: Grid BFS",
+        "description": "Breadth-first search over a maze using nested arrays, a queue, break/continue and constants.",
+        "code": `module grid_bfs;
+
+// Shortest path through a maze with breadth-first search.
+// '#' is a wall, 'S' the start and 'E' the exit.
+// Shows: nested arrays, queue<int>, break, string indexing, const.
+
+const WALL = "#";
+const UNSEEN = -1;
+
+fn main() {
+    let maze = [
+        "S.#.....",
+        ".##.###.",
+        "....#...",
+        ".##...#E"
+    ];
+    let rows = maze.len();
+    let cols = maze[0].len();
+
+    mut dist = array<array<int>>(rows, array<int>(cols, UNSEEN));
+    mut todo = queue<int>();
+    dist[0][0] = 0;
+    todo.enqueue(0);
+
+    let dr = [1, -1, 0, 0];
+    let dc = [0, 0, 1, -1];
+    mut answer = UNSEEN;
+
+    while (!todo.is_empty()) {
+        let cell = todo.dequeue();
+        let r = cell / cols;
+        let c = cell % cols;
+        if (maze[r][c] == "E") {
+            answer = dist[r][c];
+            break;
+        }
+        for (mut k = 0; k < 4; k += 1) {
+            let nr = r + dr[k];
+            let nc = c + dc[k];
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+                continue;
+            }
+            if (maze[nr][nc] == WALL || dist[nr][nc] != UNSEEN) {
+                continue;
+            }
+            dist[nr][nc] = dist[r][c] + 1;
+            todo.enqueue(nr * cols + nc);
+        }
+    }
+
+    print("shortest path length: " + str(answer));
+}
+`
+    },
+    "maps_structs": {
+        "title": "09 — Maps, Sets & Structs",
+        "description": "Word counting with map<string, int>, de-duplication with set<int>, and a list of structs updated in place.",
+        "code": `module main;
+
+// Maps, sets and structs: the everyday tools of algorithm problems.
+
+struct Student {
+    name: string,
+    score: int,
+}
+
+fn main() {
+    // map<string, int>: count words
+    mut counts = map<string, int>();
+    for (w in "to be or not to be".words()) {
+        counts[w] = counts.get_or(w, 0) + 1;
+    }
+    print(counts);
+
+    // set<int>: remove duplicates
+    mut seen = set<int>();
+    for (x in [4, 1, 4, 2, 1]) {
+        seen.add(x);
+    }
+    print(seen);
+
+    // list of structs, updated in place
+    mut class = list<Student>();
+    class.push(Student { name: "Asha", score: 81 });
+    class.push(Student { name: "Ben", score: 95 });
+    class[0].score += 10;
+
+    mut best = class[0];
+    for (s in class) {
+        if (s.score > best.score) {
+            best = s;
+        }
+    }
+    print("top: " + best.name + " (" + str(best.score) + ")");
+}
+`
     }
 };
 
@@ -611,9 +711,10 @@ function positionNavIndicator(animate = true) {
 const LANGS = {
     cmm: {
         keywords: new Set(["module", "fn", "main", "let", "mut", "if", "else", "while", "do", "for", "print",
-            "true", "false", "return", "switch", "case", "default"]),
-        types: new Set(["int", "float", "bool", "string", "array", "list", "stack", "queue"]),
-        builtins: new Set(["input", "parse_int", "parse_float"]),
+            "true", "false", "return", "switch", "case", "default", "break", "continue", "in", "const", "struct"]),
+        types: new Set(["int", "float", "bool", "string", "array", "list", "stack", "queue", "set", "map"]),
+        builtins: new Set(["input", "parse_int", "parse_float", "str", "to_int", "to_float", "ord", "chr",
+            "abs", "min", "max", "sqrt", "pow", "floor", "ceil", "join"]),
         preprocessor: false
     },
     c: {
@@ -1685,6 +1786,11 @@ function buildCommands() {
         { group: "Actions", label: "Show keyboard shortcuts", hint: "?", run: openShortcuts }
     ];
     TAB_IDS.forEach((tab, i) => commands.push({ group: "Navigate", label: `Go to ${TAB_LABELS[tab]}`, hint: `Alt ${i + 1}`, run: () => navigateTo(tab) }));
+    commands.push(
+        { group: "Learn", label: "Open the course", run: () => location.assign("/learn") },
+        { group: "Learn", label: "Start Foundations (new to programming)", run: () => location.assign("/learn/foundations/first-program") },
+        { group: "Learn", label: "Start Algorithms & Data Structures", run: () => location.assign("/learn/algorithms/arrays-and-lists") }
+    );
     Object.keys(FALLBACK_PRESETS).forEach(key => {
         commands.push({ group: "Examples", label: FALLBACK_PRESETS[key].title, run: () => { navigateTo("playground"); loadPreset(key); } });
     });

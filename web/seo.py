@@ -222,6 +222,8 @@ def structured_data(page: Page) -> str:
                 for e in faq_entries()
             ],
         })
+    if page.tab == "learn":
+        graph.extend(_course_graph(page))
     if page.path != "/" and page.path in PAGES_BY_PATH:
         graph.append({
             "@type": "BreadcrumbList",
@@ -231,6 +233,69 @@ def structured_data(page: Page) -> str:
             ],
         })
     return _json_ld({"@context": "https://schema.org", "@graph": graph})
+
+
+# ---------------------------------------------------------------------------
+# The course (/learn)
+# ---------------------------------------------------------------------------
+
+def _course_graph(page: Page) -> List[Dict[str, Any]]:
+    import course_content as cc  # local import: the course module imports the compiler
+
+    course = {
+        "@type": "Course",
+        "@id": absolute("/learn#course"),
+        "name": "Learn C-- (C Minus Minus)",
+        "description": LEARN_PAGE.description,
+        "url": absolute("/learn"),
+        "provider": {"@id": absolute("/#organization")},
+        "inLanguage": "en",
+        "isAccessibleForFree": True,
+        "educationalLevel": "Beginner to intermediate",
+        "teaches": ["C-- programming", "Algorithms", "Data structures"],
+        "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "courseWorkload": "PT6H"},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "category": "Free"},
+    }
+    crumbs = [
+        {"@type": "ListItem", "position": 1, "name": "Home", "item": absolute("/")},
+        {"@type": "ListItem", "position": 2, "name": "Learn", "item": absolute("/learn")},
+    ]
+    if page.path == "/learn":
+        course["hasPart"] = [
+            {"@type": "LearningResource", "name": lesson.title, "url": absolute(f"/learn/{t.slug}/{lesson.slug}")}
+            for t, _, _, lesson in cc.all_lessons()
+        ]
+        return [course, {"@type": "BreadcrumbList", "itemListElement": crumbs}]
+    crumbs.append({"@type": "ListItem", "position": 3, "name": page.crumb, "item": absolute(page.path)})
+    return [
+        {
+            "@type": "LearningResource",
+            "name": page.crumb,
+            "description": page.description,
+            "url": absolute(page.path),
+            "learningResourceType": "Lesson",
+            "isPartOf": {"@id": absolute("/learn#course")},
+            "inLanguage": "en",
+            "isAccessibleForFree": True,
+        },
+        {"@type": "BreadcrumbList", "itemListElement": crumbs},
+    ]
+
+
+LEARN_PAGE = Page(
+    path="/learn", tab="learn", content="", crumb="Learn", priority="0.9",
+    title="Learn C-- – Free Interactive Course with Graded Problems | C Minus Minus",
+    description="A free, interactive C-- course in two tracks: programming foundations, then algorithms and data "
+                "structures. Run examples in place and solve problems graded by the real interpreter.",
+)
+
+
+def lesson_page(track, lesson) -> Page:
+    return Page(
+        path=f"/learn/{track.slug}/{lesson.slug}", tab="learn", content="", crumb=lesson.title, priority="0.7",
+        title=f"{lesson.title} – {track.title} | Learn C--",
+        description=f"{lesson.summary} An interactive C-- lesson with runnable examples and graded problems.",
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -283,6 +348,8 @@ def _mark_active_nav(document: str, tab: str) -> str:
 
 
 def _path_for_tab(tab: str) -> str:
+    if tab == "learn":
+        return "/learn"
     for p in PAGES:
         if p.tab == tab:
             return p.path
@@ -290,10 +357,11 @@ def _path_for_tab(tab: str) -> str:
 
 
 def _activate(section_html: str) -> str:
-    return section_html.replace('class="tab-view"', 'class="tab-view active"', 1)
+    return re.sub(r'class="tab-view(?=[ "])', 'class="tab-view active', section_html, count=1)
 
 
-def render_page(page: Page, indexable: bool = True) -> str:
+def render_page(page: Page, indexable: bool = True, section_html: Optional[str] = None) -> str:
+    """Render a page. Course pages pass their own section markup in section_html."""
     layout = _read(TEMPLATE_DIR / "layout.html")
     playground = _read(CONTENT_DIR / "playground.html")
     is_playground = page.tab == "playground"
@@ -301,11 +369,13 @@ def render_page(page: Page, indexable: bool = True) -> str:
 
     sections = [_activate(playground) if is_playground else playground]
     if not is_playground:
-        sections.append(_activate(_read(CONTENT_DIR / page.content)))
+        sections.append(_activate(section_html if section_html is not None else _read(CONTENT_DIR / page.content)))
 
     out = layout.replace("{{@HEAD}}", _head(page, indexable))
     out = out.replace("{{@JSONLD}}", structured_data(page) if indexable else "")
     out = out.replace("{{@SECTIONS}}", "\n".join(s.rstrip("\n") for s in sections))
+    if page.tab == "learn":
+        out = out.replace("</head>", f'    <script src="/learn.js?v={asset_version("learn.js")}" defer></script>\n</head>', 1)
     for name in ("style.css", "app.js"):
         out = out.replace(f"{{{{@ASSET:{name}}}}}", f"/{name}?v={asset_version(name)}")
     return _mark_active_nav(out, page.tab)
@@ -340,6 +410,11 @@ def sitemap_xml(repo_root: Path) -> str:
     entries = []
     for page in PAGES:
         entries.append((absolute(page.path), _mtime_date(CONTENT_DIR / page.content), page.priority))
+    import course_content as cc
+    course_date = _mtime_date(WEB_DIR / "course_content.py")
+    entries.append((absolute("/learn"), course_date, LEARN_PAGE.priority))
+    for track, _, _, lesson in cc.all_lessons():
+        entries.append((absolute(f"/learn/{track.slug}/{lesson.slug}"), course_date, "0.7"))
     pdf = repo_root / SPEC_PDF_PATH.lstrip("/")
     if pdf.is_file():
         entries.append((absolute(SPEC_PDF_PATH), _mtime_date(pdf), "0.5"))

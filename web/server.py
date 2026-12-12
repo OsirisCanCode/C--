@@ -15,7 +15,9 @@ import json
 import mimetypes
 import os
 from pathlib import Path
+import re
 import sys
+import time
 import traceback
 from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
@@ -34,9 +36,13 @@ from cmm.diagnostic_render import render_diagnostic
 from cmm.astprint import format_tokens, format_ast
 from cmm.errors import CmmError, LexError, ParseError, SemanticError, CmmRuntimeError, TranspileError
 import seo
+import course_content
+import course_render
 
 WEB_DIR = Path(__file__).resolve().parent
 DEFAULT_PORT = 8000
+GRADE_MAX_STEPS = 3_000_000     # per test; generous for the course, still stops runaway loops
+GRADE_MAX_OUTPUT = 4000         # characters of a learner's output echoed back per test
 
 SAMPLE_PRESETS = {
     "factorial": {
@@ -202,6 +208,106 @@ fn main() {
     print(current);
 }
 """
+    },
+    "algorithms_bfs": {
+        "title": "8. Algorithms: Shortest Path with BFS",
+        "description": "Breadth-first search over a maze using nested arrays, a queue, break/continue and constants.",
+        "code": """module grid_bfs;
+
+// Shortest path through a maze with breadth-first search.
+// '#' is a wall, 'S' the start and 'E' the exit.
+// Shows: nested arrays, queue<int>, break, string indexing, const.
+
+const WALL = "#";
+const UNSEEN = -1;
+
+fn main() {
+    let maze = [
+        "S.#.....",
+        ".##.###.",
+        "....#...",
+        ".##...#E"
+    ];
+    let rows = maze.len();
+    let cols = maze[0].len();
+
+    mut dist = array<array<int>>(rows, array<int>(cols, UNSEEN));
+    mut todo = queue<int>();
+    dist[0][0] = 0;
+    todo.enqueue(0);
+
+    let dr = [1, -1, 0, 0];
+    let dc = [0, 0, 1, -1];
+    mut answer = UNSEEN;
+
+    while (!todo.is_empty()) {
+        let cell = todo.dequeue();
+        let r = cell / cols;
+        let c = cell % cols;
+        if (maze[r][c] == "E") {
+            answer = dist[r][c];
+            break;
+        }
+        for (mut k = 0; k < 4; k += 1) {
+            let nr = r + dr[k];
+            let nc = c + dc[k];
+            if (nr < 0 || nr >= rows || nc < 0 || nc >= cols) {
+                continue;
+            }
+            if (maze[nr][nc] == WALL || dist[nr][nc] != UNSEEN) {
+                continue;
+            }
+            dist[nr][nc] = dist[r][c] + 1;
+            todo.enqueue(nr * cols + nc);
+        }
+    }
+
+    print("shortest path length: " + str(answer));
+}
+"""
+    },
+    "maps_structs": {
+        "title": "9. Maps, Sets & Structs",
+        "description": "Word counting with map<string, int>, de-duplication with set<int>, and a list of structs updated in place.",
+        "code": """module main;
+
+// Maps, sets and structs: the everyday tools of algorithm problems.
+
+struct Student {
+    name: string,
+    score: int,
+}
+
+fn main() {
+    // map<string, int>: count words
+    mut counts = map<string, int>();
+    for (w in "to be or not to be".words()) {
+        counts[w] = counts.get_or(w, 0) + 1;
+    }
+    print(counts);
+
+    // set<int>: remove duplicates
+    mut seen = set<int>();
+    for (x in [4, 1, 4, 2, 1]) {
+        seen.add(x);
+    }
+    print(seen);
+
+    // list of structs, updated in place
+    mut class = list<Student>();
+    class.push(Student { name: "Asha", score: 81 });
+    class.push(Student { name: "Ben", score: 95 });
+    class[0].score += 10;
+
+    mut best = class[0];
+    for (s in class) {
+        if (s.score > best.score) {
+            best = s;
+        }
+    }
+    print("top: " + best.name + " (" + str(best.score) + ")");
+}
+"""
     }
 }
 
@@ -210,7 +316,7 @@ class CompilerService:
     """Wrapper around the C-- compiler pipeline."""
 
     @staticmethod
-    def run_code(code_str: str, help_enabled: bool = True) -> Dict[str, Any]:
+    def run_code(code_str: str, help_enabled: bool = True, stdin: str = "") -> Dict[str, Any]:
         normalized = normalize_source(code_str)
         source_lines = normalized.splitlines(keepends=True)
         path_str = "playground.cmm"
@@ -238,8 +344,8 @@ class CompilerService:
 
         # 4. Interpret
         out_buf = io.StringIO()
-        # Empty stdin: input() reports end-of-input instead of blocking on the server's own stdin
-        interp = Interpreter(out=out_buf, max_steps=100000, stdin=io.StringIO(""))
+        # Never the server's own stdin: input() reads only what the request supplied
+        interp = Interpreter(out=out_buf, max_steps=100000, stdin=io.StringIO(stdin))
         try:
             interp.run_program(ast)
             output = out_buf.getvalue()
@@ -309,6 +415,54 @@ class CompilerService:
             return {"success": False, "stage": "transpiler", "error": err_msg}
         except Exception as e:
             return {"success": False, "stage": "internal", "error": f"Transpilation Failed: {str(e)}"}
+
+    @staticmethod
+    def grade(track: str, lesson: str, exercise: str, code_str: str) -> Dict[str, Any]:
+        """Run a course solution against every test of one exercise."""
+        ex = course_content.find_exercise(track, lesson, exercise)
+        if ex is None:
+            return {"success": False, "verdict": "unknown", "error": "Unknown exercise"}
+        normalized = normalize_source(code_str)
+        source_lines = normalized.splitlines(keepends=True)
+        path_str = "solution.cmm"
+        try:
+            ast = parse(tokenize(normalized))
+            sem_errors = analyze(ast)
+            if sem_errors:
+                sem_errors.sort(key=lambda err: (err.line, err.col))
+                raise sem_errors[0]
+        except CmmError as e:
+            return {"success": True, "verdict": "compile_error", "code": e.code, "line": e.line,
+                    "diagnostic": render_diagnostic(e, path_str, source_lines, help_enabled=True), "tests": []}
+
+        results = []
+        for test in ex.tests:
+            out_buf = io.StringIO()
+            entry: Dict[str, Any] = {"label": test.label}
+            started = time.perf_counter()
+            try:
+                Interpreter(out=out_buf, max_steps=GRADE_MAX_STEPS, stdin=io.StringIO(test.stdin)).run_program(ast)
+                entry["status"] = "pass" if out_buf.getvalue() == test.expected else "fail"
+            except CmmRuntimeError as e:
+                entry["status"] = "step_limit" if e.code == "R005" else "runtime_error"
+                entry["code"] = e.code
+                entry["diagnostic"] = render_diagnostic(e, path_str, source_lines, help_enabled=True)
+            entry["ms"] = round((time.perf_counter() - started) * 1000, 1)
+            output = out_buf.getvalue()
+            entry["output"] = output if len(output) <= GRADE_MAX_OUTPUT else output[:GRADE_MAX_OUTPUT] + "\n…"
+            results.append(entry)
+
+        statuses = [r["status"] for r in results]
+        if all(st == "pass" for st in statuses):
+            verdict = "accepted"
+        elif "runtime_error" in statuses:
+            verdict = "runtime_error"
+        elif "step_limit" in statuses:
+            verdict = "step_limit"
+        else:
+            verdict = "wrong_answer"
+        return {"success": True, "verdict": verdict, "passed": statuses.count("pass"), "total": len(statuses),
+                "tests": results}
 
     @staticmethod
     def inspect_ast(code_str: str) -> Dict[str, Any]:
@@ -408,8 +562,15 @@ class CmmRequestHandler(http.server.BaseHTTPRequestHandler):
         help_enabled = payload.get("help_enabled", True)
 
         if path == "/api/run":
-            res = CompilerService.run_code(code, help_enabled=help_enabled)
+            stdin = payload.get("stdin", "")
+            res = CompilerService.run_code(code, help_enabled=help_enabled, stdin=stdin if isinstance(stdin, str) else "")
             self._send_json(res)
+        elif path == "/api/grade":
+            fields = [payload.get(k, "") for k in ("track", "lesson", "exercise")]
+            if not all(isinstance(f, str) and f for f in fields):
+                self._send_json({"success": False, "error": "track, lesson and exercise are required"}, status=400)
+                return
+            self._send_json(CompilerService.grade(*fields, code))
         elif path == "/api/check":
             res = CompilerService.check_code(code, help_enabled=help_enabled)
             self._send_json(res)
@@ -454,6 +615,10 @@ class CmmRequestHandler(http.server.BaseHTTPRequestHandler):
         page = seo.PAGES_BY_PATH.get(path)
         if page is not None:
             self._send_page(page, status=200, send_body=send_body)
+            return
+
+        if path == "/learn" or path.startswith("/learn/"):
+            self._send_course(path, parts.query, send_body)
             return
 
         text_routes = {
@@ -515,10 +680,30 @@ class CmmRequestHandler(http.server.BaseHTTPRequestHandler):
             "frame-ancestors 'self'"
         )
 
-    def _send_page(self, page, status: int, send_body: bool, indexable: bool = True):
-        document = seo.render_page(page, indexable=indexable)
+    def _send_page(self, page, status: int, send_body: bool, indexable: bool = True,
+                   section_html: Optional[str] = None):
+        document = seo.render_page(page, indexable=indexable, section_html=section_html)
         self._send_bytes(document.encode("utf-8"), CONTENT_TYPES[".html"], CACHE_HTML, status=status,
                          send_body=send_body, csp=self._page_csp(document))
+
+    def _send_course(self, path: str, query: str, send_body: bool):
+        if path != "/learn" and path.endswith("/"):
+            self._redirect(path.rstrip("/") + (f"?{query}" if query else ""))
+            return
+        if path == "/learn":
+            self._send_page(seo.LEARN_PAGE, status=200, send_body=send_body, section_html=course_render.render_hub())
+            return
+        m = re.fullmatch(r"/learn/([a-z0-9-]+)(?:/([a-z0-9-]+))?", path)
+        if m and m.group(2) is None and m.group(1) in course_content.TRACKS_BY_SLUG:
+            self._redirect(f"/learn#{m.group(1)}")
+            return
+        found = course_content.find_lesson(m.group(1), m.group(2)) if m and m.group(2) else None
+        if found is None:
+            self._send_page(seo.NOT_FOUND, status=404, send_body=send_body, indexable=False)
+            return
+        track, unit_index, unit, lesson = found
+        self._send_page(seo.lesson_page(track, lesson), status=200, send_body=send_body,
+                        section_html=course_render.render_lesson(track, unit_index, unit, lesson))
 
     def _send_file(self, file_path: Path, query: str, send_body: bool):
         ctype = content_type_for(file_path)

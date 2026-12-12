@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import math
+import re
 import sys
 import threading
 from typing import Any, Optional, TextIO
@@ -14,11 +15,15 @@ from cmm.ast_nodes import (
     ArrayLiteral,
     BinaryOp,
     Block,
+    BreakStmt,
     Call,
     CallStmt,
+    ContinueStmt,
     DoWhile,
     Expr,
+    FieldAccess,
     For,
+    ForIn,
     FunctionDef,
     If,
     Index,
@@ -26,10 +31,13 @@ from cmm.ast_nodes import (
     Literal,
     MethodCall,
     NewCollection,
+    PathAssign,
+    PathStep,
     Print,
     Program,
     ReturnStmt,
     Stmt,
+    StructLiteral,
     SwitchStmt,
     UnaryOp,
     VarDecl,
@@ -43,8 +51,11 @@ from cmm.runtime_io import cmm_parse_float, cmm_parse_int, cmm_read_line
 from cmm.runtime_values import (
     CmmArray,
     CmmList,
+    CmmMap,
     CmmQueue,
+    CmmSet,
     CmmStack,
+    CmmStruct,
     MAX_COLLECTION_SIZE,
     copy_value,
 )
@@ -59,6 +70,42 @@ class ReturnSignal(Exception):
     def __init__(self, value: Any = None) -> None:
         super().__init__()
         self.value = value
+
+
+class BreakSignal(Exception):
+    """Internal exception raised by 'break' (v0.3)."""
+
+
+class ContinueSignal(Exception):
+    """Internal exception raised by 'continue' (v0.3)."""
+
+
+MAX_STRING_LENGTH = MAX_COLLECTION_SIZE
+_WHITESPACE_RE = re.compile(r"[ \t\n\r\f\v]+")
+
+
+def _check_string_length(s: str, line: int, col: int) -> str:
+    if len(s) > MAX_STRING_LENGTH:
+        raise CmmRuntimeError("R013", f"collection size limit exceeded ({MAX_COLLECTION_SIZE})", line, col, details={"limit": MAX_COLLECTION_SIZE})
+    return s
+
+
+def _bad_argument(fn: str, reason: str, line: int, col: int) -> CmmRuntimeError:
+    return CmmRuntimeError("R016", f"invalid argument to '{fn}': {reason}", line, col, details={"name": fn, "reason": reason})
+
+
+def _int_pow(base: int, exp: int, line: int, col: int) -> int:
+    """Exact integer power with 64-bit overflow checks (exp >= 0)."""
+    result = 1
+    b = base
+    e = exp
+    while e > 0:
+        if e & 1:
+            result = _check_int_range(result * b, line, col)
+        e >>= 1
+        if e:
+            b = _check_int_range(b * b, line, col)
+    return result
 
 
 def _check_int_range(val: int, line: int, col: int) -> int:
@@ -122,6 +169,8 @@ class Interpreter:
         self._envs: list[dict[str, object]] = []
         self._functions: dict[str, FunctionDef] = {}
         self._call_depth = 0
+        self._globals: dict[str, object] = {}
+        self._structs: dict[str, Any] = {}
 
     def _step(self, node: ASTNode) -> None:
         """Increment step counter and check max-steps bound (R005) per §10.6."""
@@ -156,6 +205,8 @@ class Interpreter:
         for env in reversed(self._envs):
             if name in env:
                 return env[name]
+        if name in self._globals:
+            return self._globals[name]
         raise CmmRuntimeError("R000", f"internal error: variable '{name}' not found", line, col)
 
     def run_program(self, program: Program) -> None:
@@ -170,6 +221,7 @@ class Interpreter:
             raise CmmRuntimeError("R000", "internal error: main function not found", 1, 1)
 
         self._functions = {fn.name: fn for fn in program.functions}
+        self._structs = {sd.name: sd for sd in program.structs}
 
         err: list[BaseException] = []
 
@@ -177,6 +229,11 @@ class Interpreter:
             try:
                 sys.setrecursionlimit(50000)
                 self._call_depth = 0
+                # Module-level constants, evaluated once in source order (v0.3)
+                self._envs = []
+                for cd in program.consts:
+                    self._step(cd)
+                    self._globals[cd.name] = copy_value(self._eval_expr(cd.init))
                 self._call_function(main_func, [], main_func.line, main_func.col)
             except ReturnSignal:
                 pass
@@ -262,12 +319,22 @@ class Interpreter:
                 cond_val = self._eval_expr(stmt.cond)
                 if cond_val is not True:
                     break
-                self._execute_block(stmt.body)
+                try:
+                    self._execute_block(stmt.body)
+                except BreakSignal:
+                    break
+                except ContinueSignal:
+                    pass
 
         elif isinstance(stmt, DoWhile):
             self._step(stmt)
             while True:
-                self._execute_block(stmt.body)
+                try:
+                    self._execute_block(stmt.body)
+                except BreakSignal:
+                    break
+                except ContinueSignal:
+                    pass
                 self._step(stmt)  # Step on loop condition evaluation (§10.6)
                 cond_val = self._eval_expr(stmt.cond)
                 if cond_val is not True:
@@ -286,6 +353,8 @@ class Interpreter:
                         self._execute_assign(stmt.init)
                     elif isinstance(stmt.init, IndexAssign):
                         self._execute_index_assign(stmt.init)
+                    elif isinstance(stmt.init, PathAssign):
+                        self._execute_path_assign(stmt.init)
 
                 while True:
                     if stmt.cond is not None:
@@ -293,13 +362,20 @@ class Interpreter:
                         cond_val = self._eval_expr(stmt.cond)
                         if cond_val is not True:
                             break
-                    self._execute_block(stmt.body)
+                    try:
+                        self._execute_block(stmt.body)
+                    except BreakSignal:
+                        break
+                    except ContinueSignal:
+                        pass
                     if stmt.update is not None:
                         self._step(stmt.update)
                         if isinstance(stmt.update, Assign):
                             self._execute_assign(stmt.update)
                         elif isinstance(stmt.update, IndexAssign):
                             self._execute_index_assign(stmt.update)
+                        elif isinstance(stmt.update, PathAssign):
+                            self._execute_path_assign(stmt.update)
             finally:
                 self._pop_env()
 
@@ -318,6 +394,100 @@ class Interpreter:
 
         elif isinstance(stmt, Block):
             self._execute_block(stmt)
+
+        elif isinstance(stmt, PathAssign):
+            self._step(stmt)
+            self._execute_path_assign(stmt)
+
+        elif isinstance(stmt, ForIn):
+            self._step(stmt)
+            self._execute_for_in(stmt)
+
+        elif isinstance(stmt, BreakStmt):
+            self._step(stmt)
+            raise BreakSignal()
+
+        elif isinstance(stmt, ContinueStmt):
+            self._step(stmt)
+            raise ContinueSignal()
+
+    def _execute_for_in(self, stmt: ForIn) -> None:
+        iterable = self._eval_expr(stmt.iterable)
+        if isinstance(stmt.iterable, Variable):
+            iterable = copy_value(iterable)  # iterate over a snapshot
+        if isinstance(iterable, (CmmArray, CmmList)):
+            items: list[Any] = iterable.elements
+        elif isinstance(iterable, str):
+            items = list(iterable)
+        elif isinstance(iterable, CmmSet):
+            items = iterable.to_list()
+        elif isinstance(iterable, CmmMap):
+            items = iterable.keys()
+        else:
+            raise CmmRuntimeError("R000", f"internal error: cannot iterate over {type(iterable)}", stmt.line, stmt.col)
+        self._push_env()
+        try:
+            for item in items:
+                self._step(stmt)
+                self._envs[-1][stmt.var_name] = item
+                try:
+                    self._execute_block(stmt.body)
+                except BreakSignal:
+                    break
+                except ContinueSignal:
+                    continue
+        finally:
+            self._pop_env()
+
+    def _step_into(self, obj: Any, st: PathStep) -> Any:
+        """Follow one index/field step without copying (in-place access)."""
+        if st.kind == "index":
+            idx = self._eval_expr(st.index)
+            if isinstance(obj, (CmmArray, CmmList, CmmMap)):
+                return obj.get(idx, st.line, st.col)
+            if isinstance(obj, str):
+                if idx < 0 or idx >= len(obj):
+                    raise CmmRuntimeError(
+                        "R006",
+                        f"index out of range (index {idx}, length {len(obj)})",
+                        st.line,
+                        st.col,
+                        details={"index": idx, "length": len(obj), "max_index": max(0, len(obj) - 1), "kind": "string"},
+                    )
+                return obj[idx]
+            raise CmmRuntimeError("R000", f"internal error: cannot index {type(obj)}", st.line, st.col)
+        if isinstance(obj, CmmStruct):
+            return obj.fields[st.field]
+        raise CmmRuntimeError("R000", f"internal error: no field '{st.field}' on {type(obj)}", st.line, st.col)
+
+    def _resolve_place(self, name: str, steps: list[PathStep], line: int, col: int) -> Any:
+        obj = self._get_var(name, line, col)
+        for st in steps:
+            obj = self._step_into(obj, st)
+        return obj
+
+    def _execute_path_assign(self, assign: PathAssign) -> None:
+        parent = self._resolve_place(assign.name, assign.steps[:-1], assign.line, assign.col)
+        last = assign.steps[-1]
+        key = self._eval_expr(last.index) if last.kind == "index" else last.field
+        rhs_val = copy_value(self._eval_expr(assign.value))
+
+        def read() -> Any:
+            if isinstance(parent, CmmStruct):
+                return parent.fields[key]
+            return parent.get(key, last.line, last.col)
+
+        def write(val: Any) -> None:
+            if isinstance(parent, CmmStruct):
+                parent.fields[key] = val
+            else:
+                parent.set(key, val, last.line, last.col)
+
+        if assign.op == "=":
+            write(rhs_val)
+        else:
+            new_val = self._compute_binary_op(assign.op[:-1], read(), rhs_val, assign.op_line, assign.op_col)
+            write(copy_value(new_val))
 
     def _execute_block(self, block: Block) -> None:
         self._step(block)
@@ -347,6 +517,15 @@ class Interpreter:
         target_val = self._get_var(assign.name, assign.line, assign.col)
         idx_val = self._eval_expr(assign.index)
         rhs_val = copy_value(self._eval_expr(assign.value))
+
+        if isinstance(target_val, CmmMap):
+            if assign.op == "=":
+                target_val.set(idx_val, rhs_val, assign.line, assign.col)
+            else:
+                cur_val = target_val.get(idx_val, assign.line, assign.col)
+                new_val = self._compute_binary_op(assign.op[:-1], cur_val, rhs_val, assign.op_line, assign.op_col)
+                target_val.set(idx_val, copy_value(new_val), assign.line, assign.col)
+            return
 
         if not isinstance(target_val, (CmmArray, CmmList)):
             raise CmmRuntimeError("R000", "internal error: index assign target is not array or list", assign.line, assign.col)
@@ -431,6 +610,18 @@ class Interpreter:
         elif isinstance(expr, NewCollection):
             return self._eval_new_collection(expr)
 
+        elif isinstance(expr, FieldAccess):
+            target = self._eval_expr(expr.target)
+            if not isinstance(target, CmmStruct):
+                raise CmmRuntimeError("R000", f"internal error: no field '{expr.field}'", expr.line, expr.col)
+            return copy_value(target.fields[expr.field])
+
+        elif isinstance(expr, StructLiteral):
+            given = {fi.name: copy_value(self._eval_expr(fi.value)) for fi in expr.fields}
+            sd = self._structs.get(expr.struct_name)
+            order = [f.name for f in sd.fields] if sd is not None else list(given.keys())
+            return CmmStruct(expr.struct_name, {name: given[name] for name in order})
+
         raise CmmRuntimeError("R000", f"internal error: unexpected expression node {type(expr)}", expr.line, expr.col)
 
     def _eval_call(self, call: Call) -> Any:
@@ -459,6 +650,10 @@ class Interpreter:
                     raise CmmRuntimeError("R000", "internal error: parse_float arg must be string", call.line, call.col)
                 return cmm_parse_float(arg_val, call.line, call.col)
 
+            else:
+                args = [self._eval_expr(a) for a in call.args]
+                return self._eval_v03_builtin(call, args)
+
         func_def = self._functions.get(call.name)
         if func_def is None:
             raise CmmRuntimeError("R000", f"internal error: function '{call.name}' not found", call.line, call.col)
@@ -466,60 +661,220 @@ class Interpreter:
         evaluated_args = [copy_value(self._eval_expr(arg)) for arg in call.args]
         return self._call_function(func_def, evaluated_args, call.line, call.col)
 
-    def _eval_method_call(self, call: MethodCall) -> Any:
-        """Evaluate collection or string method call per §A6.4."""
-        rec = self._get_var(call.receiver_name, call.line, call.col)
-        evaluated_args = [self._eval_expr(arg) for arg in call.args]
+    def _eval_v03_builtin(self, call: Call, args: list[Any]) -> Any:
+        """Built-in functions added in v0.3 (conversions, math, join)."""
+        name, line, col = call.name, call.line, call.col
+        if name == "str":
+            return format_value(args[0])
+        if name == "to_int":
+            x = args[0]
+            if type(x) is int:
+                return x
+            if math.isnan(x):
+                raise _bad_argument(name, "value is not a number", line, col)
+            return _check_int_range(math.trunc(x), line, col)
+        if name == "to_float":
+            return float(args[0])
+        if name == "ord":
+            c = args[0]
+            if len(c) != 1:
+                raise _bad_argument(name, f"expected exactly one character, got {len(c)}", line, col)
+            return ord(c)
+        if name == "chr":
+            n = args[0]
+            if n < 0 or n > 0x10FFFF or 0xD800 <= n <= 0xDFFF:
+                raise _bad_argument(name, f"{n} is not a valid character code", line, col)
+            return chr(n)
+        if name == "abs":
+            x = args[0]
+            if type(x) is int:
+                return _check_int_range(-x if x < 0 else x, line, col)
+            return abs(x)
+        if name in ("min", "max"):
+            a, b = args
+            if type(a) is str:
+                return min(a, b) if name == "min" else max(a, b)
+            if type(a) is int and type(b) is int:
+                return min(a, b) if name == "min" else max(a, b)
+            fa, fb = float(a), float(b)
+            return min(fa, fb) if name == "min" else max(fa, fb)
+        if name == "sqrt":
+            x = float(args[0])
+            if x < 0:
+                raise _bad_argument(name, "cannot take the square root of a negative number", line, col)
+            return math.sqrt(x)
+        if name == "pow":
+            base, exp = args
+            if type(base) is int and type(exp) is int:
+                if exp < 0:
+                    raise _bad_argument(name, "integer exponent must not be negative (use floats for fractions)", line, col)
+                return _int_pow(base, exp, line, col)
+            try:
+                return _float_check(math.pow(float(base), float(exp)), line, col)
+            except OverflowError:
+                raise CmmRuntimeError("R004", "float overflow", line, col)
+            except ValueError:
+                raise _bad_argument(name, "the result is not a real number", line, col)
+        if name in ("floor", "ceil"):
+            x = args[0]
+            if type(x) is int:
+                return x
+            res = math.floor(x) if name == "floor" else math.ceil(x)
+            return _check_int_range(res, line, col)
+        if name == "join":
+            parts, sep = args
+            return _check_string_length(sep.join(parts.elements), line, col)
+        raise CmmRuntimeError("R000", f"internal error: unknown built-in '{name}'", line, col)
 
-        if call.method == "len":
-            if isinstance(rec, str):
-                return len(rec)
-            elif isinstance(rec, (CmmArray, CmmList, CmmStack, CmmQueue)):
+    def _eval_string_method(self, rec: str, call: MethodCall, args: list[Any]) -> Any:
+        m, line, col = call.method, call.line, call.col
+        if m == "len":
+            return len(rec)
+        if m == "contains":
+            return args[0] in rec
+        if m == "find":
+            return rec.find(args[0])
+        if m == "starts_with":
+            return rec.startswith(args[0])
+        if m == "ends_with":
+            return rec.endswith(args[0])
+        if m == "substring":
+            start, end = args
+            if start < 0 or start > len(rec):
+                raise CmmRuntimeError("R006", f"index out of range (index {start}, length {len(rec)})", line, col, details={"index": start, "length": len(rec), "max_index": max(0, len(rec) - 1), "kind": "string"})
+            if end > len(rec) or end < 0:
+                raise CmmRuntimeError("R006", f"index out of range (index {end}, length {len(rec)})", line, col, details={"index": end, "length": len(rec), "max_index": max(0, len(rec) - 1), "kind": "string"})
+            if end < start:
+                raise _bad_argument("substring", f"end ({end}) is before start ({start})", line, col)
+            return rec[start:end]
+        if m == "upper":
+            return rec.upper()
+        if m == "lower":
+            return rec.lower()
+        if m == "trim":
+            return rec.strip(" \t\n\r\f\v")
+        if m == "split":
+            sep = args[0]
+            if sep == "":
+                raise _bad_argument("split", "separator must not be empty (use words() to split on spaces)", line, col)
+            return CmmList(rec.split(sep))
+        if m == "words":
+            return CmmList([w for w in _WHITESPACE_RE.split(rec) if w])
+        if m == "replace":
+            old, new = args
+            if old == "":
+                raise _bad_argument("replace", "text to replace must not be empty", line, col)
+            return _check_string_length(rec.replace(old, new), line, col)
+        raise CmmRuntimeError("R000", f"internal error: unhandled string method '{m}'", line, col)
+
+    def _eval_method_call(self, call: MethodCall) -> Any:
+        """Evaluate collection or string method call per §A6.4 (and v0.3 additions)."""
+        if call.receiver_expr is not None:
+            rec = self._eval_expr(call.receiver_expr)
+        else:
+            rec = self._resolve_place(call.receiver_name, call.receiver_steps, call.line, call.col)
+        evaluated_args = [self._eval_expr(arg) for arg in call.args]
+        m = call.method
+
+        if isinstance(rec, str):
+            return self._eval_string_method(rec, call, evaluated_args)
+
+        if m == "len":
+            if isinstance(rec, (CmmArray, CmmList, CmmStack, CmmQueue, CmmSet, CmmMap)):
                 return rec.len()
 
-        elif call.method == "is_empty":
-            if isinstance(rec, (CmmList, CmmStack, CmmQueue)):
+        elif m == "is_empty":
+            if isinstance(rec, (CmmList, CmmStack, CmmQueue, CmmSet, CmmMap)):
                 return rec.is_empty()
 
-        elif call.method == "contains":
-            if isinstance(rec, CmmList):
+        elif m == "contains":
+            if isinstance(rec, (CmmList, CmmArray, CmmSet, CmmMap)):
                 return rec.contains(evaluated_args[0])
 
-        elif call.method == "push":
+        elif m == "index_of":
+            if isinstance(rec, (CmmList, CmmArray)):
+                return rec.index_of(evaluated_args[0])
+
+        elif m == "sort":
+            if isinstance(rec, (CmmList, CmmArray)):
+                rec.sort()
+                return None
+
+        elif m == "reverse":
+            if isinstance(rec, (CmmList, CmmArray)):
+                rec.reverse()
+                return None
+
+        elif m == "push":
             if isinstance(rec, (CmmList, CmmStack)):
                 rec.push(copy_value(evaluated_args[0]), call.line, call.col)
                 return None
 
-        elif call.method == "pop":
+        elif m == "pop":
             if isinstance(rec, (CmmList, CmmStack)):
                 return copy_value(rec.pop(call.line, call.col))
 
-        elif call.method == "insert":
+        elif m == "insert":
             if isinstance(rec, CmmList):
                 rec.insert(evaluated_args[0], copy_value(evaluated_args[1]), call.line, call.col)
                 return None
 
-        elif call.method == "remove":
+        elif m == "remove":
             if isinstance(rec, CmmList):
                 return copy_value(rec.remove(evaluated_args[0], call.line, call.col))
+            if isinstance(rec, CmmSet):
+                rec.remove(evaluated_args[0], call.line, call.col)
+                return None
+            if isinstance(rec, CmmMap):
+                return copy_value(rec.remove(evaluated_args[0], call.line, call.col))
 
-        elif call.method == "clear":
-            if isinstance(rec, (CmmList, CmmStack, CmmQueue)):
+        elif m == "clear":
+            if isinstance(rec, (CmmList, CmmStack, CmmQueue, CmmSet, CmmMap)):
                 rec.clear()
                 return None
 
-        elif call.method == "enqueue":
+        elif m == "enqueue":
             if isinstance(rec, CmmQueue):
                 rec.enqueue(copy_value(evaluated_args[0]), call.line, call.col)
                 return None
 
-        elif call.method == "dequeue":
+        elif m == "dequeue":
             if isinstance(rec, CmmQueue):
                 return copy_value(rec.dequeue(call.line, call.col))
 
-        elif call.method == "peek":
+        elif m == "peek":
             if isinstance(rec, (CmmStack, CmmQueue)):
                 return copy_value(rec.peek(call.line, call.col))
+
+        elif m == "add":
+            if isinstance(rec, CmmSet):
+                rec.add(evaluated_args[0], call.line, call.col)
+                return None
+
+        elif m == "to_list":
+            if isinstance(rec, CmmSet):
+                return CmmList(rec.to_list())
+
+        elif m == "put":
+            if isinstance(rec, CmmMap):
+                rec.set(evaluated_args[0], copy_value(evaluated_args[1]), call.line, call.col)
+                return None
+
+        elif m == "get":
+            if isinstance(rec, CmmMap):
+                return copy_value(rec.get(evaluated_args[0], call.line, call.col))
+
+        elif m == "get_or":
+            if isinstance(rec, CmmMap):
+                return copy_value(rec.get_or(evaluated_args[0], evaluated_args[1]))
+
+        elif m == "keys":
+            if isinstance(rec, CmmMap):
+                return CmmList(rec.keys())
+
+        elif m == "values":
+            if isinstance(rec, CmmMap):
+                return CmmList(rec.values())
 
         raise CmmRuntimeError("R000", f"internal error: unhandled method '{call.method}'", call.line, call.col)
 
@@ -527,6 +882,9 @@ class Interpreter:
         """Evaluate indexing s[i] or a[i] per §A6.3 and §A6.4."""
         target_val = self._eval_expr(node.target)
         idx_val = self._eval_expr(node.index)
+
+        if isinstance(target_val, CmmMap):
+            return copy_value(target_val.get(idx_val, node.line, node.col))
 
         if not isinstance(idx_val, int):
             raise CmmRuntimeError("R000", "internal error: index must be int", node.line, node.col)
@@ -563,7 +921,7 @@ class Interpreter:
                 raise CmmRuntimeError("R014", f"array size must not be negative (got {n})", node.line, node.col, details={"size": n})
             if n > MAX_COLLECTION_SIZE:
                 raise CmmRuntimeError("R013", f"collection size limit exceeded ({MAX_COLLECTION_SIZE})", node.line, node.col, details={"limit": MAX_COLLECTION_SIZE})
-            return CmmArray([copy.deepcopy(fill) for _ in range(n)])
+            return CmmArray([copy_value(fill) for _ in range(n)])
 
         elif node.kind == "list":
             return CmmList([])
@@ -573,6 +931,12 @@ class Interpreter:
 
         elif node.kind == "queue":
             return CmmQueue([])
+
+        elif node.kind == "set":
+            return CmmSet([])
+
+        elif node.kind == "map":
+            return CmmMap({})
 
         raise CmmRuntimeError("R000", f"internal error: unknown collection kind '{node.kind}'", node.line, node.col)
 
@@ -590,6 +954,16 @@ class Interpreter:
                 return left == right
             elif op == "!=":
                 return left != right
+            elif op == "+":
+                return _check_string_length(left + right, line, col)
+            elif op == "<":
+                return left < right
+            elif op == "<=":
+                return left <= right
+            elif op == ">":
+                return left > right
+            elif op == ">=":
+                return left >= right
             raise CmmRuntimeError("R000", f"internal error: invalid string operation {op}", line, col)
 
         # Mixed arithmetic / comparison: convert int to float first (§7.2, §12.7)

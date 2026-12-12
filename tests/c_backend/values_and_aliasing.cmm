@@ -1,0 +1,77 @@
+module values_and_aliasing;
+
+struct P { x: int, tags: list<string> }
+struct Box { name: string, pts: list<P>, m: map<string, int> }
+
+fn bump(a: list<int>) -> list<int> {
+    mut b = a;
+    b.push(99);
+    return b;
+}
+
+fn ident(p: list<int>) -> list<int> { return p; }
+
+fn main() {
+    mut a = list<int>();
+    a.push(1); a.push(2);
+    mut b = a;
+    b.push(3);
+    print(a); print(b);
+    let c = bump(a);
+    print(a); print(c);
+    // nested copy-on-write
+    mut grid = array<array<int>>(3, array<int>(3, 0));
+    grid[1][1] = 5;
+    grid[0][2] += 7;
+    print(grid);
+    mut g2 = grid;
+    g2[2][0] = 1;
+    print(grid); print(g2);
+    // struct value semantics
+    mut p = P { tags: list<string>(), x: 1 };
+    p.tags.push("a");
+    mut q = p;
+    q.tags.push("b");
+    q.x = 2;
+    print(p); print(q);
+    mut bx = Box { name: "bx", pts: list<P>(), m: map<string, int>() };
+    bx.pts.push(p);
+    bx.pts.push(q);
+    bx.pts[0].tags.push("z");
+    bx.pts[1].x *= 10;
+    bx.m["k"] = 1;
+    bx.m["k"] += 41;
+    bx.m.put("j", 2);
+    print(bx);
+    print(p);
+    // aliasing in arguments
+    mut s = list<int>();
+    s.push(10); s.push(20); s.push(30);
+    print(ident(s).len() + s.pop());
+    print(s);
+    mut t = list<int>();
+    t.push(1); t.push(2);
+    t.push(t.pop() + t.len());
+    print(t);
+    print(t.contains(t.pop()));
+    print(t);
+    // for-in snapshot
+    mut xs = list<int>();
+    xs.push(1); xs.push(2); xs.push(3);
+    for (x in xs) {
+        xs.push(x * 10);
+    }
+    print(xs);
+    // grid of lists
+    mut lists = array<list<int>>(2, list<int>());
+    lists[0].push(1);
+    lists[1].push(2);
+    lists[1].push(lists[0].pop());
+    print(lists);
+    // reassign
+    mut st = "abc";
+    st += "déf";
+    st = st + st;
+    print(st);
+    print(st.len());
+}

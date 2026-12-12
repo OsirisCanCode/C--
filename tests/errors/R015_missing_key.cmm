@@ -1,0 +1,5 @@
+module m;
+fn main() {
+    let ages = map<string, int>();
+    print(ages["bob"]);
+}

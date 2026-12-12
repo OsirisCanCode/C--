@@ -1,0 +1,7 @@
+module compound_add_overflow;
+
+fn main() {
+    let x = 9223372036854775807;
+    mut y = x;
+    y += 1;
+}

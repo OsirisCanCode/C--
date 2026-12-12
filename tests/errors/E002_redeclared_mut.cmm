@@ -1,0 +1,5 @@
+module m;
+fn main() {
+    mut total = 0;
+    let total = 1;
+}

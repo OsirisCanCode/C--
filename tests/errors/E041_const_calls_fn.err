@@ -1,0 +1,11 @@
+E041_const_calls_fn.cmm:2:15: semantic error: constant initializers cannot call functions or methods ('parse_int')
+  |
+2 | const LIMIT = parse_int("10");
+  |               ^^^^^^^^^
+what went wrong:
+  A 'const' value is worked out before the program starts, so it cannot call
+  'parse_int'.
+how to fix:
+  Use only literals, operators and other constants in a 'const' value, or
+  make it a 'let' variable inside a function.
+      const LIMIT = 100 * 1000;

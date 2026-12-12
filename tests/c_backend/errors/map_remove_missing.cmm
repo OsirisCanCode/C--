@@ -1,0 +1,7 @@
+module map_remove_missing;
+
+fn main() {
+    mut m = map<int, string>();
+    m.put(1, "a");
+    print(m.remove(2));
+}

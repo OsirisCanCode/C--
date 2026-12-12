@@ -122,7 +122,7 @@ def test_what_and_fix_limits() -> None:
 # ============================================================================
 
 def test_explanations_catalog_complete() -> None:
-    """Verify all 58 active diagnostic codes are present and retired codes are omitted."""
+    """Verify all 77 active diagnostic codes are present and retired codes are omitted."""
     # L001 - L012
     for i in range(1, 13):
         code = f"L{i:03d}"
@@ -134,23 +134,23 @@ def test_explanations_catalog_complete() -> None:
     assert "S004" in EXPLANATIONS
     assert "S002" not in EXPLANATIONS, "S002 is retired and must not be present"
 
-    # Semantic codes E001 - E031 (omitting E018)
-    for i in range(1, 32):
+    # Semantic codes E001 - E046 (omitting E018); E032 - E046 added in v0.3
+    for i in range(1, 47):
         if i == 18:
             assert "E018" not in EXPLANATIONS, "E018 is unassigned and must not be present"
             continue
         code = f"E{i:03d}"
         assert code in EXPLANATIONS, f"Missing semantic code {code}"
 
-    # Runtime codes R001 - R014
-    for i in range(1, 15):
+    # Runtime codes R001 - R016; R015 - R016 added in v0.3
+    for i in range(1, 17):
         code = f"R{i:03d}"
         assert code in EXPLANATIONS, f"Missing runtime code {code}"
 
     # Transpiler code
     assert "T001" in EXPLANATIONS
 
-    assert len(EXPLANATIONS) == 60
+    assert len(EXPLANATIONS) == 77
 
 
 # ============================================================================
@@ -257,11 +257,10 @@ def test_golden_diagnostic_output(cmm_path: Path) -> None:
     expected = err_path.read_text(encoding="utf-8")
 
     code = cmm_path.stem.split("_")[0]
-    extra_args = ["--max-steps", "10"] if code == "R005" else (["-o", "/dev/null"] if code == "T001" else [])
-    cmd = "transpile" if code == "T001" else "run"
+    extra_args = ["--max-steps", "10"] if code == "R005" else []
 
     res = subprocess.run(
-        [sys.executable, "-m", "cmm", cmd, *extra_args, cmm_path.name],
+        [sys.executable, "-m", "cmm", "run", *extra_args, cmm_path.name],
         cwd=str(cmm_path.parent),
         input="" if code == "R008" else None,
         capture_output=True,

@@ -1,0 +1,9 @@
+R016_sqrt_negative.cmm:3:11: runtime error: invalid argument to 'sqrt': cannot take the square root of a negative number
+  |
+3 |     print(sqrt(-4.0));
+  |           ^
+what went wrong:
+  The built-in function 'sqrt' cannot work with this value: cannot take the
+  square root of a negative number.
+how to fix:
+  Check the value before calling 'sqrt'.

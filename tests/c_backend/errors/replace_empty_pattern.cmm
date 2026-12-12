@@ -1,0 +1,5 @@
+module replace_empty_pattern;
+
+fn main() {
+    print("abc".replace("", "x"));
+}

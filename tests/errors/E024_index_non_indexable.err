@@ -5,4 +5,4 @@ E024_index_non_indexable.cmm:4:12: semantic error: type int cannot be indexed
 what went wrong:
   Values of type int cannot be accessed with '[...]'.
 how to fix:
-  Only strings, arrays, and lists can be indexed with '[position]'.
+  Only strings, arrays, lists and maps can be indexed with '[...]'.

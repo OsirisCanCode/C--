@@ -1,0 +1,10 @@
+E040_recursive_struct.cmm:2:8: semantic error: struct 'Node' contains itself (Node -> Node); wrap the field in a list to make it finite
+  |
+2 | struct Node { value: int, next: Node }
+  |        ^^^^
+what went wrong:
+  The struct 'Node' contains itself directly (Node -> Node), so a value of
+  it could never be finished.
+how to fix:
+  Store the inner values in a list instead, for example 'children:
+  list<Node>'.

@@ -1,0 +1,11 @@
+E035_undefined_type.cmm:4:13: semantic error: undefined type 'Piont'
+  |
+4 |     let p = Piont { x: 1 };
+  |             ^^^^^
+what went wrong:
+  There is no type named 'Piont'.
+how to fix:
+  Define it first with 'struct Piont { ... }', or check the spelling of the
+  type name.
+      struct Piont { x: int }
+  did you mean 'Point'?

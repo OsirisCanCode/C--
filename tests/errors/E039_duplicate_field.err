@@ -1,0 +1,8 @@
+E039_duplicate_field.cmm:2:24: semantic error: duplicate field 'x' in struct 'Point'
+  |
+2 | struct Point { x: int, x: int }
+  |                        ^
+what went wrong:
+  The field 'x' appears more than once in 'Point'.
+how to fix:
+  Keep only one 'x' entry.

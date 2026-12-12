@@ -1,0 +1,93 @@
+module control_flow;
+
+fn classify(n: int) -> string {
+    switch (n) {
+        case -1, 0: { return "small"; }
+        case 1: { return "one"; }
+        default: { return "many"; }
+    }
+}
+
+fn word(s: string) -> int {
+    switch (s) {
+        case "a", "b": { return 1; }
+        case "c": { return 2; }
+    }
+    return 0;
+}
+
+fn fib(n: int) -> int {
+    if (n < 2) { return n; }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn count_down(n: int) {
+    if (n == 0) { return; }
+    print(n);
+    count_down(n - 1);
+}
+
+fn first_neg(xs: list<int>) -> int {
+    for (x in xs) {
+        if (x < 0) { return x; }
+    }
+    return 0;
+}
+
+fn main() {
+    print(classify(-1) + classify(1) + classify(9));
+    print(word("b") + word("c") + word("zz"));
+    print(fib(20));
+    count_down(3);
+    mut i = 0;
+    do {
+        i += 1;
+        if (i == 2) { continue; }
+        if (i == 5) { break; }
+        print(i);
+    } while (i < 10);
+    for (mut j = 0; j < 6; j += 1) {
+        if (j % 2 == 0) { continue; }
+        let msg = "j=" + str(j);
+        print(msg);
+    }
+    mut k = 0;
+    while (true) {
+        k += 1;
+        let tag = str(k);
+        if (k > 3) { break; }
+        if (tag == "2") { continue; }
+        print(tag);
+    }
+    for (c in "hello") {
+        if (c == "l") { continue; }
+        if (c == "o") { break; }
+        print(c);
+    }
+    mut xs = list<int>();
+    xs.push(3); xs.push(-4); xs.push(-5);
+    print(first_neg(xs));
+    mut m = map<string, int>();
+    m["x"] = 1; m["y"] = 2;
+    for (key in m) {
+        if (key == "x") { continue; }
+        print(key);
+    }
+    mut n = 0;
+    while (str(n) != "5") { n += 1; }
+    print(n);
+    mut acc = "";
+    for (mut a = 0; a < 3; a += 1) {
+        for (mut b = 0; b < 3; b += 1) {
+            if (b == a) { continue; }
+            if (b > a) { break; }
+            acc += str(a) + str(b) + " ";
+        }
+    }
+    print(acc);
+    let t = true;
+    let f = false;
+    print(t && !f || f);
+    print(xs.len() > 2 && xs[2] == -5);
+    print(xs.len() > 5 && xs[5] == 0);
+}
