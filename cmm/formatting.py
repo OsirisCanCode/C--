@@ -69,7 +69,7 @@ def format_float(x: float) -> str:
 
 from typing import Any
 
-from cmm.runtime_values import CmmArray, CmmList, CmmQueue, CmmStack
+from cmm.runtime_values import CmmArray, CmmList, CmmMap, CmmQueue, CmmSet, CmmStack, CmmStruct
 
 
 def escape_collection_string(s: str) -> str:
@@ -85,7 +85,11 @@ def escape_collection_string(s: str) -> str:
 
 
 def format_collection_element(v: Any) -> str:
-    """Format primitive element inside collection per §A6.7."""
+    """Format an element inside a collection or struct per §A6.7.
+
+    Strings are shown quoted; nested collections and structs (v0.3) are shown
+    in their normal printed form.
+    """
     if isinstance(v, str):
         return escape_collection_string(v)
     elif isinstance(v, bool):
@@ -94,6 +98,8 @@ def format_collection_element(v: Any) -> str:
         return str(v)
     elif isinstance(v, float):
         return format_float(v)
+    elif isinstance(v, (CmmArray, CmmList, CmmStack, CmmQueue, CmmMap, CmmSet, CmmStruct)):
+        return format_value(v)
     raise TypeError(f"Cannot format element of unexpected type: {type(v)}")
 
 
@@ -116,5 +122,16 @@ def format_value(v: Any) -> str:
     elif isinstance(v, CmmQueue):
         inner = ", ".join(format_collection_element(x) for x in v.elements)
         return f"queue[{inner}]"
+    elif isinstance(v, CmmSet):
+        inner = ", ".join(format_collection_element(x) for x in v.items)
+        return f"{{{inner}}}"
+    elif isinstance(v, CmmMap):
+        inner = ", ".join(
+            f"{format_collection_element(k)}: {format_collection_element(val)}"
+            for k, val in v.entries.items()
+        )
+        return f"{{{inner}}}"
+    elif isinstance(v, CmmStruct):
+        inner = ", ".join(f"{k}: {format_collection_element(val)}" for k, val in v.fields.items())
+        return f"{v.name} {{ {inner} }}" if inner else f"{v.name} {{}}"
     raise TypeError(f"Cannot format value of unexpected type: {type(v)}")
-

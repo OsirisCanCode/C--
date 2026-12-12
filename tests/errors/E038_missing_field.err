@@ -1,0 +1,8 @@
+E038_missing_field.cmm:4:13: semantic error: missing field 'y' in struct literal 'Point'
+  |
+4 |     let p = Point { x: 1 };
+  |             ^^^^^
+what went wrong:
+  Creating a 'Point' needs a value for every field, but 'y' was not given.
+how to fix:
+  Add 'y: <value>' inside the braces. C-- never fills in default values.

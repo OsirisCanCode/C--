@@ -1,0 +1,5 @@
+module float_pow_overflow;
+
+fn main() {
+    print(pow(10.0, 400.0));
+}

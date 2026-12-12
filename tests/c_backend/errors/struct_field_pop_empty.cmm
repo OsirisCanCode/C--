@@ -1,0 +1,8 @@
+module struct_field_pop_empty;
+struct P { xs: list<int> }
+fn main() {
+    mut p = P { xs: list<int>() };
+    p.xs.push(1);
+    print(p.xs.pop());
+    print(p.xs.pop());
+}

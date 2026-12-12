@@ -423,11 +423,11 @@ def test_s002_unexpected_after_end_of_program() -> None:
 
 
 def test_s003_reserved_word_replaces_syntax_error() -> None:
-    # In v0.2 (§A3.2), 'return' became a keyword, while words like 'break' remain reserved.
+    # In v0.2 'return' became a keyword and in v0.3 'break' did too; words like 'enum' remain reserved.
     with pytest.raises(ParseError) as exc_info:
-        parse_src("module main; fn main() { let break = 1; }")
+        parse_src("module main; fn main() { let enum = 1; }")
     assert exc_info.value.code == "S003"
-    assert exc_info.value.message == "'break' is reserved for future use and cannot be used in this version"
+    assert exc_info.value.message == "'enum' is reserved for future use and cannot be used in this version"
 
 
 

@@ -1,0 +1,6 @@
+module stack_peek_empty;
+
+fn main() {
+    mut s = stack<int>();
+    print(s.peek());
+}

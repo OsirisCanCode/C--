@@ -1,0 +1,5 @@
+module split_empty_sep;
+
+fn main() {
+    print("a,b".split(""));
+}

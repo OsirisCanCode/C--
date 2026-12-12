@@ -1,0 +1,10 @@
+E043_sort_structs.cmm:5:5: semantic error: method 'sort' needs comparable elements, but list<P> holds P
+  |
+5 |     ps.sort();
+  |     ^^^^
+what went wrong:
+  The method 'sort' has to compare items, but P values cannot be compared in
+  C--.
+how to fix:
+  Use 'sort' on collections of int, float, string or bool, or write a loop
+  that compares the fields you care about.

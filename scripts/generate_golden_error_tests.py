@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Generate golden tests for every diagnostic code into tests/errors/ per §9.1."""
 
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -24,7 +25,7 @@ FAILING_PROGRAMS: dict[str, tuple[str, str, list[str], str]] = {
     "L011": ("single_ampersand", "module m;\nfn main() {\n    let b = true & false;\n}\n", [], "run"),
     "L012": ("single_pipe", "module m;\nfn main() {\n    let b = true | false;\n}\n", [], "run"),
     "S001": ("missing_semicolon", "module m;\nfn main() {\n    let x = 10\n}\n", [], "run"),
-    "S003": ("reserved_word", "module m;\nfn main() {\n    let break = 1;\n}\n", [], "run"),
+    "S003": ("reserved_word", "module m;\nfn main() {\n    let enum = 1;\n}\n", [], "run"),
     "S004": ("nesting_limit", "module m;\nfn main() {\n    let x = " + ("(" * 205) + "1" + (")" * 205) + ";\n}\n", [], "run"),
     "E001": ("undeclared_var", "module m;\nfn main() {\n    print(y);\n}\n", [], "run"),
     "E002": ("already_declared_var", "module m;\nfn main() {\n    let x = 1;\n    let x = 2;\n}\n", [], "run"),
@@ -35,7 +36,7 @@ FAILING_PROGRAMS: dict[str, tuple[str, str, list[str], str]] = {
     "E007": ("assign_type_mismatch", "module m;\nfn main() {\n    mut x = 10;\n    x = \"hello\";\n}\n", [], "run"),
     "E008": ("undefined_fn", "module m;\nfn main() {\n    foo();\n}\n", [], "run"),
     "E009": ("already_defined_fn", "module m;\nfn foo() {}\nfn foo() {}\nfn main() {}\n", [], "run"),
-    "E010": ("redefine_builtin", "module m;\nfn print() {}\nfn main() {}\n", [], "run"),
+    "E010": ("redefine_builtin", "module m;\nfn input() {}\nfn main() {}\n", [], "run"),
     "E011": ("wrong_arg_count", "module m;\nfn foo(a: int) {}\nfn main() {\n    foo(1, 2);\n}\n", [], "run"),
     "E012": ("wrong_arg_type", "module m;\nfn foo(a: int) {}\nfn main() {\n    foo(\"hi\");\n}\n", [], "run"),
     "E013": ("missing_return", "module m;\nfn foo() -> int {\n}\nfn main() {}\n", [], "run"),
@@ -63,13 +64,32 @@ FAILING_PROGRAMS: dict[str, tuple[str, str, list[str], str]] = {
     "R005": ("step_limit", "module m;\nfn main() {\n    for (mut i = 0; i < 100; i += 1) {}\n}\n", ["--max-steps", "10"], "run"),
     "R006": ("index_oob", "module m;\nfn main() {\n    let a = [1];\n    print(a[5]);\n}\n", [], "run"),
     "R007": ("call_depth", "module m;\nfn rec() {\n    rec();\n}\nfn main() {\n    rec();\n}\n", [], "run"),
-    "R008": ("eof_read", "module m;\nfn main() {\n    read_line();\n}\n", [], "run"),
+    "R008": ("eof_read", "module m;\nfn main() {\n    input();\n}\n", [], "run"),
     "R009": ("parse_int_error", "module m;\nfn main() {\n    parse_int(\"abc\");\n}\n", [], "run"),
     "R010": ("parse_float_error", "module m;\nfn main() {\n    parse_float(\"abc\");\n}\n", [], "run"),
     "R012": ("empty_pop", "module m;\nfn main() {\n    mut s = stack<int>();\n    s.pop();\n}\n", [], "run"),
     "R013": ("limit_exceeded", "module m;\nfn main() {\n    let a = array<int>(10000001, 0);\n}\n", [], "run"),
     "R014": ("negative_size", "module m;\nfn main() {\n    let a = array<int>(-1, 0);\n}\n", [], "run"),
-    "T001": ("transpile_v02", "module m;\nfn main() {\n    let a = [1, 2];\n}\n", ["-o", "/dev/null"], "transpile"),
+    # v0.3 diagnostics
+    "E032": ("break_outside_loop", "module m;\nfn main() {\n    break;\n}\n", [], "run"),
+    "E033": ("iterate_stack", "module m;\nfn main() {\n    let s = stack<int>();\n    for (x in s) {\n        print(x);\n    }\n}\n", [], "run"),
+    "E034": ("float_map_key", "module m;\nfn main() {\n    let m = map<float, int>();\n}\n", [], "run"),
+    "E035": ("undefined_type", "module m;\nstruct Point { x: int }\nfn main() {\n    let p = Piont { x: 1 };\n}\n", [], "run"),
+    "E036": ("duplicate_struct", "module m;\nstruct P { x: int }\nstruct P { y: int }\nfn main() {}\n", [], "run"),
+    "E037": ("unknown_field", "module m;\nstruct Point { x: int, y: int }\nfn main() {\n    let p = Point { x: 1, y: 2 };\n    print(p.z);\n}\n", [], "run"),
+    "E038": ("missing_field", "module m;\nstruct Point { x: int, y: int }\nfn main() {\n    let p = Point { x: 1 };\n}\n", [], "run"),
+    "E039": ("duplicate_field", "module m;\nstruct Point { x: int, x: int }\nfn main() {}\n", [], "run"),
+    "E040": ("recursive_struct", "module m;\nstruct Node { value: int, next: Node }\nfn main() {}\n", [], "run"),
+    "E041": ("const_calls_fn", "module m;\nconst LIMIT = parse_int(\"10\");\nfn main() {}\n", [], "run"),
+    "E042": ("modify_const", "module m;\nconst LIMIT = 10;\nfn main() {\n    LIMIT = 20;\n}\n", [], "run"),
+    "E043": ("sort_structs", "module m;\nstruct P { x: int }\nfn main() {\n    mut ps = list<P>();\n    ps.sort();\n}\n", [], "run"),
+    "E044": ("field_type", "module m;\nstruct Point { x: int }\nfn main() {\n    let p = Point { x: 1.5 };\n}\n", [], "run"),
+    "E045": ("map_key_type", "module m;\nfn main() {\n    let ages = map<string, int>();\n    print(ages[3]);\n}\n", [], "run"),
+    "E046": ("mutate_temporary", "module m;\nfn main() {\n    let last = \"a b\".words().pop();\n}\n", [], "run"),
+    "R015": ("missing_key", "module m;\nfn main() {\n    let ages = map<string, int>();\n    print(ages[\"bob\"]);\n}\n", [], "run"),
+    "R016": ("sqrt_negative", "module m;\nfn main() {\n    print(sqrt(-4.0));\n}\n", [], "run"),
+    # T001 has no golden program: since v0.3 every valid program transpiles,
+    # so T001 is only an internal guard (see tests/test_codegen_c.py).
 }
 
 
@@ -81,9 +101,13 @@ def main() -> None:
         cmm_file.write_text(source, encoding="utf-8")
 
         cli_cmd = [sys.executable, "-m", "cmm", cmd, *extra_args, cmm_file.name]
+        # Make sure the subprocess imports this checkout, not an installed copy.
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.pathsep.join([str(REPO_ROOT), env.get("PYTHONPATH", "")]).rstrip(os.pathsep)
         res = subprocess.run(
             cli_cmd,
             cwd=str(ERRORS_TEST_DIR),
+            env=env,
             input="" if code == "R008" else None,
             capture_output=True,
             text=True,

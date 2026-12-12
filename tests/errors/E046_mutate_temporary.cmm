@@ -1,0 +1,4 @@
+module m;
+fn main() {
+    let last = "a b".words().pop();
+}

@@ -1,0 +1,10 @@
+E002_redeclared_mut.cmm:4:9: semantic error: variable 'total' is already declared in this scope (at line 3, column 9)
+  |
+4 |     let total = 1;
+  |         ^^^^^
+what went wrong:
+  A variable named 'total' already exists in this scope.
+how to fix:
+  Choose a different name for this variable, or assign to the existing one
+  without 'let' or 'mut'.
+      total = 0;

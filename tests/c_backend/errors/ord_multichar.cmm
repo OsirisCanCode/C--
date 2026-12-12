@@ -1,0 +1,5 @@
+module ord_multichar;
+
+fn main() {
+    print(ord("ab"));
+}

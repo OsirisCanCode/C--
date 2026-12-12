@@ -1,0 +1,35 @@
+module knapsack;
+
+// 0/1 knapsack with a 2-D dynamic-programming table.
+// Shows: array<array<int>>, grid[i][j] assignment, max().
+
+fn main() {
+    let weights = [1, 3, 4, 5];
+    let values = [1, 4, 5, 7];
+    let capacity = 7;
+    let n = weights.len();
+
+    mut best = array<array<int>>(n + 1, array<int>(capacity + 1, 0));
+    for (mut i = 1; i <= n; i += 1) {
+        for (mut c = 0; c <= capacity; c += 1) {
+            best[i][c] = best[i - 1][c];
+            let w = weights[i - 1];
+            if (w <= c) {
+                best[i][c] = max(best[i][c], best[i - 1][c - w] + values[i - 1]);
+            }
+        }
+    }
+    print("best value: " + str(best[n][capacity]));
+
+    // walk back through the table to list the chosen items
+    mut chosen = list<int>();
+    mut c = capacity;
+    for (mut i = n; i > 0; i -= 1) {
+        if (best[i][c] != best[i - 1][c]) {
+            chosen.push(i - 1);
+            c -= weights[i - 1];
+        }
+    }
+    chosen.reverse();
+    print("items: " + str(chosen));
+}

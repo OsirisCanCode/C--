@@ -1,4 +1,4 @@
 module m;
 fn main() {
-    let a = [1, 2];
+    print(sqrt(-4.0));
 }

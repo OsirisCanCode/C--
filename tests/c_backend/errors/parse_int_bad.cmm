@@ -1,0 +1,5 @@
+module parse_int_bad;
+
+fn main() {
+    print(parse_int("12a"));
+}

@@ -1,0 +1,5 @@
+module parse_float_inf;
+
+fn main() {
+    print(parse_float("inf"));
+}

@@ -1,0 +1,12 @@
+E032_break_outside_loop.cmm:3:5: semantic error: 'break' can only be used inside a loop
+  |
+3 |     break;
+  |     ^^^^^
+what went wrong:
+  'break' jumps out of (or ahead in) a loop, but it is not inside any loop
+  here.
+how to fix:
+  Move 'break' inside a 'while', 'do', or 'for' loop, or remove it.
+      while (true) {
+            break;
+      }

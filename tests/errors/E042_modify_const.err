@@ -1,0 +1,9 @@
+E042_modify_const.cmm:4:5: semantic error: cannot modify constant 'LIMIT' (declared with 'const' at line 2, column 7)
+  |
+4 |     LIMIT = 20;
+  |     ^^^^^
+what went wrong:
+  'LIMIT' is a constant (declared with 'const'), so it can never be changed.
+how to fix:
+  Copy it into a 'mut' variable inside your function and change the copy.
+      mut local = LIMIT;

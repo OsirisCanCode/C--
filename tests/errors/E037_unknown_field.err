@@ -1,0 +1,9 @@
+E037_unknown_field.cmm:5:13: semantic error: struct 'Point' has no field 'z'
+  |
+5 |     print(p.z);
+  |             ^
+what went wrong:
+  Values of type Point do not have a field named 'z'.
+how to fix:
+  Use one of the fields of Point: x, y.
+  did you mean 'x'?

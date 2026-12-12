@@ -1,0 +1,6 @@
+module list_insert_out_of_range;
+
+fn main() {
+    mut l = list<int>();
+	l.insert(1, 5);
+}

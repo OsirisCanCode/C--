@@ -1,0 +1,11 @@
+E001_typo_suggestion.cmm:4:11: semantic error: undeclared variable 'cuont'
+  |
+4 |     print(cuont);
+  |           ^^^^^
+what went wrong:
+  'cuont' has not been declared in this scope.
+how to fix:
+  Declare 'cuont' before using it, with 'let cuont = ...;' or 'mut cuont =
+  ...;'.
+      let cuont = 0;
+  did you mean 'count'?

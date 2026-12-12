@@ -139,11 +139,14 @@ def test_invalid_arithmetic_bool_string() -> None:
 
 
 def test_invalid_relational_string() -> None:
-    src = 'module main; fn main() { let x = "a" < "b"; }'
+    # v0.3: strings are ordered lexicographically, so string < string is valid;
+    # comparing a string with a number is still an error.
+    assert analyze_src('module main; fn main() { let x = "a" < "b"; }') == []
+    src = 'module main; fn main() { let x = "a" < 1; }'
     errors = analyze_src(src)
     assert len(errors) == 1
     assert errors[0].code == "E006"
-    assert errors[0].message == "operator '<' cannot be applied to string and string"
+    assert errors[0].message == "operator '<' cannot be applied to string and int"
 
 
 def test_invalid_equality_mismatched_types() -> None:

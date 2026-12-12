@@ -5,7 +5,7 @@ from enum import Enum, auto
 
 
 class TokenType(Enum):
-    """All token types supported in C-- version 0.2.0."""
+    """All token types supported in C-- (v0.2.0 core plus v0.3 algorithms additions)."""
 
     # Keywords (Section 3.8 and §A3.1)
     MODULE = auto()
@@ -33,6 +33,14 @@ class TokenType(Enum):
     KW_LIST = auto()
     KW_STACK = auto()
     KW_QUEUE = auto()
+    # v0.3 keywords (algorithms edition)
+    BREAK = auto()
+    CONTINUE = auto()
+    IN = auto()
+    CONST = auto()
+    STRUCT = auto()
+    KW_MAP = auto()
+    KW_SET = auto()
 
     # Other literals and identifiers
     IDENT = auto()
@@ -126,22 +134,24 @@ KEYWORDS: dict[str, TokenType] = {
     "list": TokenType.KW_LIST,
     "stack": TokenType.KW_STACK,
     "queue": TokenType.KW_QUEUE,
+    "break": TokenType.BREAK,
+    "continue": TokenType.CONTINUE,
+    "in": TokenType.IN,
+    "const": TokenType.CONST,
+    "struct": TokenType.STRUCT,
+    "map": TokenType.KW_MAP,
+    "set": TokenType.KW_SET,
 }
 
 # Reserved words for future use (Section 3.4 & §A3.1)
 RESERVED_WORDS: dict[str, TokenType] = {
-    "break": TokenType.RESERVED,
-    "continue": TokenType.RESERVED,
-    "struct": TokenType.RESERVED,
     "enum": TokenType.RESERVED,
     "match": TokenType.RESERVED,
     "import": TokenType.RESERVED,
     "null": TokenType.RESERVED,
     "defer": TokenType.RESERVED,
     "loop": TokenType.RESERVED,
-    "in": TokenType.RESERVED,
     "as": TokenType.RESERVED,
-    "const": TokenType.RESERVED,
     "var": TokenType.RESERVED,
     "type": TokenType.RESERVED,
 }

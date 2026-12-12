@@ -1,0 +1,46 @@
+module strings_and_math;
+
+fn main() {
+    let s = "  Héllo, Wörld! 日本語  ";
+    print(s.trim());
+    print(s.len());
+    print(s.upper());
+    print(s.lower());
+    print(s.trim().find("Wö"));
+    print(s.contains("日本"));
+    print(s.trim().starts_with("Hé"));
+    print(s.trim().ends_with("語"));
+    print(s.trim().substring(7, 12));
+    print(s.replace("l", "LL"));
+    print(s.words());
+    print("a,b,,c".split(","));
+    print(join("a b  c".words(), "-"));
+    print(str(3.0) + str(-0.0) + str(1.0e21) + str(0.0001) + str(123456789.125) + str(1.0e-5));
+    print(str(true) + str(42) + str(-9223372036854775807 - 1));
+    for (ch in "añb日") { print(ch + "|" + str(ord(ch))); }
+    print(chr(97) + chr(233) + chr(26085) + chr(128512));
+    print("b" < "a");
+    print("abc" < "abd");
+    print("é" > "z");
+    print("" == "");
+    print(min("pear", "apple") + max("pear", "apple"));
+    let q = "tab\tquote\"back\\slash\nnl";
+    mut l = list<string>();
+    l.push(q);
+    print(l);
+    print(q);
+    print(s[2] + s[3]);
+    print(parse_int(" -42 ") + parse_int("+7"));
+    print(parse_float(" 2.5e3 ") + parse_float("-0.5"));
+    print(to_int(-3.99) + to_int(3.99));
+    print(floor(-2.5)); print(ceil(-2.5)); print(floor(2.0)); print(ceil(2.1));
+    print(abs(-5) + abs(5)); print(abs(-2.5));
+    print(min(3, 4.5)); print(max(3, 2)); print(min(1.5, 1.5));
+    print(sqrt(2.0)); print(sqrt(16));
+    print(pow(2, 62)); print(pow(2.0, 0.5)); print(pow(3, 0)); print(pow(-2, 3));
+    print(to_float(7) / 2.0);
+    print(10 / 3); print(-10 / 3); print(-10 % 3); print(10 % -3);
+    print(7.0 / 2); print(1 + 2.5); print(2.5 > 2); print(3 == 3.0);
+    let big = "x".replace("x", "abc");
+    print(big);
+}

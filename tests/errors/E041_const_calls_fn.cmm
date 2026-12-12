@@ -1,0 +1,3 @@
+module m;
+const LIMIT = parse_int("10");
+fn main() {}

@@ -14,12 +14,18 @@ from cmm.ast_nodes import (
     Assign,
     BinaryOp,
     Block,
+    BreakStmt,
     Call,
     CallStmt,
     CaseClause,
+    ConstDecl,
+    ContinueStmt,
     DoWhile,
     Expr,
+    FieldAccess,
+    FieldInit,
     For,
+    ForIn,
     FunctionDef,
     If,
     Index,
@@ -28,10 +34,14 @@ from cmm.ast_nodes import (
     MethodCall,
     NewCollection,
     Param,
+    PathAssign,
+    PathStep,
     Print,
     Program,
     ReturnStmt,
     Stmt,
+    StructDef,
+    StructLiteral,
     SwitchStmt,
     UnaryOp,
     VarDecl,
@@ -67,6 +77,11 @@ class Parser:
     def _peek_next(self) -> Token:
         if self._pos + 1 < len(self._tokens):
             return self._tokens[self._pos + 1]
+        return self._tokens[-1]
+
+    def _peek_at(self, offset: int) -> Token:
+        if self._pos + offset < len(self._tokens):
+            return self._tokens[self._pos + offset]
         return self._tokens[-1]
 
     def _is_at_end(self) -> bool:
@@ -142,13 +157,22 @@ class Parser:
         self._consume(TokenType.SEMI, "';'")
 
         functions: list[FunctionDef] = []
-        if not self._check(TokenType.FN):
-            self._error_expected("'fn'", self._peek())
+        consts: list[ConstDecl] = []
+        structs: list[StructDef] = []
 
-        while self._check(TokenType.FN):
-            functions.append(self.parse_function())
+        # Top level (v0.3): any mix of constants, struct definitions and
+        # functions; at least one function is required.
+        while not self._is_at_end():
+            if self._check(TokenType.FN):
+                functions.append(self.parse_function())
+            elif self._check(TokenType.CONST):
+                consts.append(self.parse_const_decl())
+            elif self._check(TokenType.STRUCT):
+                structs.append(self.parse_struct_def())
+            else:
+                self._error_expected("'fn'", self._peek())
 
-        if not self._is_at_end():
+        if not functions:
             self._error_expected("'fn'", self._peek())
 
         return Program(
@@ -156,6 +180,57 @@ class Parser:
             functions=functions,
             line=module_token.line,
             col=module_token.col,
+            consts=consts,
+            structs=structs,
+        )
+
+    def parse_const_decl(self) -> ConstDecl:
+        """constDecl = 'const' IDENT '=' expr ';' ;"""
+        const_tok = self._consume(TokenType.CONST, "'const'")
+        name_tok = self._consume(TokenType.IDENT, "identifier")
+        self._consume(TokenType.EQ, "'='")
+        init = self.parse_expr()
+        self._consume(TokenType.SEMI, "';'")
+        return ConstDecl(
+            name=name_tok.lexeme,
+            name_line=name_tok.line,
+            name_col=name_tok.col,
+            init=init,
+            line=const_tok.line,
+            col=const_tok.col,
+        )
+
+    def parse_struct_def(self) -> StructDef:
+        """structDef = 'struct' IDENT '{' [ field { ',' field } [ ',' ] ] '}' [ ';' ] ;
+        field = IDENT ':' type ;
+        """
+        struct_tok = self._consume(TokenType.STRUCT, "'struct'")
+        name_tok = self._consume(TokenType.IDENT, "identifier")
+        lbrace = self._consume(TokenType.LBRACE, "'{'")
+        self._enter_nested(lbrace)
+        fields: list[Param] = []
+        try:
+            while not self._check(TokenType.RBRACE):
+                f_tok = self._consume(TokenType.IDENT, "field name")
+                self._consume(TokenType.COLON, "':'")
+                f_type = self.parse_type()
+                fields.append(Param(name=f_tok.lexeme, type=f_type, line=f_tok.line, col=f_tok.col))
+                if self._check(TokenType.COMMA):
+                    self._advance()
+                    continue
+                break
+            self._consume(TokenType.RBRACE, "'}'")
+        finally:
+            self._exit_nested()
+        if self._check(TokenType.SEMI):
+            self._advance()
+        return StructDef(
+            name=name_tok.lexeme,
+            fields=fields,
+            line=struct_tok.line,
+            col=struct_tok.col,
+            name_line=name_tok.line,
+            name_col=name_tok.col,
         )
 
     def parse_function(self) -> FunctionDef:
@@ -202,8 +277,19 @@ class Parser:
         t = self.parse_type()
         return Param(name=name_token.lexeme, type=t, line=name_token.line, col=name_token.col)
 
+    _TYPE_EXPECTED = (
+        "type ('int', 'float', 'bool', 'string', 'array', 'list', 'stack', "
+        "'queue', 'set', 'map' or a struct name)"
+    )
+
     def parse_type(self) -> Type:
-        """type = 'int' | 'float' | 'bool' | 'string' | collType ;"""
+        """type = 'int' | 'float' | 'bool' | 'string' | collType | mapType | IDENT ;
+        collType = ( 'array' | 'list' | 'stack' | 'queue' | 'set' ) '<' type '>' ;
+        mapType  = 'map' '<' type ',' type '>' ;
+
+        Since v0.3 element types may be any type (nested collections) and an
+        identifier names a user-defined struct type.
+        """
         tok = self._peek()
         if tok.type == TokenType.KW_INT:
             self._advance()
@@ -217,32 +303,37 @@ class Parser:
         elif tok.type == TokenType.KW_STRING:
             self._advance()
             return Type.STRING
-        elif tok.type in (TokenType.KW_ARRAY, TokenType.KW_LIST, TokenType.KW_STACK, TokenType.KW_QUEUE):
+        elif tok.type in (TokenType.KW_ARRAY, TokenType.KW_LIST, TokenType.KW_STACK, TokenType.KW_QUEUE, TokenType.KW_SET):
             kind = self._advance().lexeme
-            self._consume(TokenType.LT, "'<'")
-            elem = self.parse_elem_type()
-            self._consume(TokenType.GT, "'>'")
+            lt = self._consume(TokenType.LT, "'<'")
+            self._enter_nested(lt)
+            try:
+                elem = self.parse_type()
+                self._consume(TokenType.GT, "'>'")
+            finally:
+                self._exit_nested()
             return Type.coll(kind, elem)
+        elif tok.type == TokenType.KW_MAP:
+            self._advance()
+            lt = self._consume(TokenType.LT, "'<'")
+            self._enter_nested(lt)
+            try:
+                key = self.parse_type()
+                self._consume(TokenType.COMMA, "','")
+                value = self.parse_type()
+                self._consume(TokenType.GT, "'>'")
+            finally:
+                self._exit_nested()
+            return Type.map_of(key, value)
+        elif tok.type == TokenType.IDENT:
+            self._advance()
+            return Type.struct(tok.lexeme)
         else:
-            self._error_expected("type ('int', 'float', 'bool', 'string', 'array', 'list', 'stack' or 'queue')", tok)
+            self._error_expected(self._TYPE_EXPECTED, tok)
 
     def parse_elem_type(self) -> Type:
-        """elemType = 'int' | 'float' | 'bool' | 'string' ;"""
-        tok = self._peek()
-        if tok.type == TokenType.KW_INT:
-            self._advance()
-            return Type.INT
-        elif tok.type == TokenType.KW_FLOAT:
-            self._advance()
-            return Type.FLOAT
-        elif tok.type == TokenType.KW_BOOL:
-            self._advance()
-            return Type.BOOL
-        elif tok.type == TokenType.KW_STRING:
-            self._advance()
-            return Type.STRING
-        else:
-            self._error_expected("element type ('int', 'float', 'bool' or 'string')", tok)
+        """elemType = type ; (any type is allowed as an element since v0.3)"""
+        return self.parse_type()
 
     def parse_block(self) -> Block:
         """block = '{' { statement } '}' ;"""
@@ -275,12 +366,8 @@ class Parser:
                 call = self.parse_call()
                 self._consume(TokenType.SEMI, "';'")
                 return CallStmt(call=call, line=call.line, col=call.col)
-            elif next_token.type == TokenType.DOT:
-                method_call = self.parse_method_call()
-                self._consume(TokenType.SEMI, "';'")
-                return CallStmt(call=method_call, line=method_call.line, col=method_call.col)
-            elif next_token.type == TokenType.LBRACKET:
-                return self.parse_index_assign_stmt()
+            elif next_token.type in (TokenType.DOT, TokenType.LBRACKET):
+                return self.parse_path_statement()
             elif next_token.type in (
                 TokenType.EQ,
                 TokenType.PLUSEQ,
@@ -310,8 +397,128 @@ class Parser:
             return self.parse_switch_stmt()
         elif token.type == TokenType.LBRACE:
             return self.parse_block()
+        elif token.type == TokenType.BREAK:
+            self._advance()
+            self._consume(TokenType.SEMI, "';'")
+            return BreakStmt(line=token.line, col=token.col)
+        elif token.type == TokenType.CONTINUE:
+            self._advance()
+            self._consume(TokenType.SEMI, "';'")
+            return ContinueStmt(line=token.line, col=token.col)
         else:
             self._error_expected("statement", token)
+
+    _ASSIGN_OPS = (
+        TokenType.EQ,
+        TokenType.PLUSEQ,
+        TokenType.MINUSEQ,
+        TokenType.STAREQ,
+        TokenType.SLASHEQ,
+        TokenType.PERCENTEQ,
+    )
+
+    def _parse_args(self) -> list[Expr]:
+        """'(' [ args ] ')' -- returns the argument expressions."""
+        lparen = self._consume(TokenType.LPAREN, "'('")
+        self._enter_nested(lparen)
+        args: list[Expr] = []
+        try:
+            if not self._check(TokenType.RPAREN):
+                args.append(self.parse_expr())
+                while self._check(TokenType.COMMA):
+                    self._advance()
+                    args.append(self.parse_expr())
+            self._consume(TokenType.RPAREN, "')'")
+        finally:
+            self._exit_nested()
+        return args
+
+    def _parse_place(self, allow_method_call: bool):
+        """Parse IDENT { '[' expr ']' | '.' IDENT } and, when allowed, a final
+        '.' IDENT '(' args ')' method call.
+
+        Returns (name_token, steps, method_call_or_None).
+        """
+        name_tok = self._consume(TokenType.IDENT, "identifier")
+        steps: list[PathStep] = []
+        while True:
+            if self._check(TokenType.LBRACKET):
+                lbracket = self._advance()
+                self._enter_nested(lbracket)
+                index_expr = self.parse_expr()
+                self._consume(TokenType.RBRACKET, "']'")
+                self._exit_nested()
+                steps.append(PathStep(kind="index", index=index_expr, line=lbracket.line, col=lbracket.col))
+            elif self._check(TokenType.DOT):
+                self._advance()
+                field_tok = self._consume(TokenType.IDENT, "identifier")
+                if allow_method_call and self._check(TokenType.LPAREN):
+                    args = self._parse_args()
+                    call = MethodCall(
+                        receiver_name=name_tok.lexeme,
+                        method=field_tok.lexeme,
+                        args=args,
+                        line=name_tok.line,
+                        col=name_tok.col,
+                        receiver_steps=steps,
+                    )
+                    return name_tok, steps, call
+                steps.append(PathStep(kind="field", field=field_tok.lexeme, line=field_tok.line, col=field_tok.col))
+            else:
+                return name_tok, steps, None
+
+    def _finish_place_assignment(self, name_tok: Token, steps: list[PathStep]) -> Union[Assign, IndexAssign, PathAssign]:
+        """Parse 'assignOp expr' after an already-parsed place (no ';')."""
+        op_token = self._peek()
+        if op_token.type not in self._ASSIGN_OPS:
+            if steps and steps[-1].kind == "field":
+                self._error_expected("'(' or assignment operator", op_token)
+            self._error_expected("assignment operator", op_token)
+        self._advance()
+        val_expr = self.parse_expr()
+        if not steps:
+            return Assign(
+                name=name_tok.lexeme,
+                op=op_token.lexeme,
+                op_line=op_token.line,
+                op_col=op_token.col,
+                value=val_expr,
+                line=name_tok.line,
+                col=name_tok.col,
+            )
+        if len(steps) == 1 and steps[0].kind == "index":
+            return IndexAssign(
+                name=name_tok.lexeme,
+                index=steps[0].index,
+                op=op_token.lexeme,
+                op_line=op_token.line,
+                op_col=op_token.col,
+                value=val_expr,
+                line=name_tok.line,
+                col=name_tok.col,
+            )
+        return PathAssign(
+            name=name_tok.lexeme,
+            steps=steps,
+            op=op_token.lexeme,
+            op_line=op_token.line,
+            op_col=op_token.col,
+            value=val_expr,
+            line=name_tok.line,
+            col=name_tok.col,
+        )
+
+    def parse_path_statement(self) -> Stmt:
+        """Statement starting with IDENT followed by '[' or '.':
+        an element/field assignment or a method call on a (nested) variable.
+        """
+        name_tok, steps, call = self._parse_place(allow_method_call=True)
+        if call is not None:
+            self._consume(TokenType.SEMI, "';'")
+            return CallStmt(call=call, line=call.line, col=call.col)
+        stmt = self._finish_place_assignment(name_tok, steps)
+        self._consume(TokenType.SEMI, "';'")
+        return stmt
 
     def parse_var_decl(self) -> VarDecl:
         """varDecl = ( 'let' | 'mut' ) IDENT '=' expr ';' ;"""
@@ -394,60 +601,10 @@ class Parser:
             col=name_token.col,
         )
 
-    def parse_assignment_without_semi(self) -> Union[Assign, IndexAssign]:
-        """assignment = IDENT [ '[' expr ']' ] assignOp expr ;"""
-        name_token = self._consume(TokenType.IDENT, "identifier")
-        if self._check(TokenType.LBRACKET):
-            lbracket = self._advance()
-            self._enter_nested(lbracket)
-            index_expr = self.parse_expr()
-            self._consume(TokenType.RBRACKET, "']'")
-            self._exit_nested()
-
-            op_token = self._peek()
-            if op_token.type not in (
-                TokenType.EQ,
-                TokenType.PLUSEQ,
-                TokenType.MINUSEQ,
-                TokenType.STAREQ,
-                TokenType.SLASHEQ,
-                TokenType.PERCENTEQ,
-            ):
-                self._error_expected("assignment operator", op_token)
-            self._advance()
-            val_expr = self.parse_expr()
-            return IndexAssign(
-                name=name_token.lexeme,
-                index=index_expr,
-                op=op_token.lexeme,
-                op_line=op_token.line,
-                op_col=op_token.col,
-                value=val_expr,
-                line=name_token.line,
-                col=name_token.col,
-            )
-        else:
-            op_token = self._peek()
-            if op_token.type not in (
-                TokenType.EQ,
-                TokenType.PLUSEQ,
-                TokenType.MINUSEQ,
-                TokenType.STAREQ,
-                TokenType.SLASHEQ,
-                TokenType.PERCENTEQ,
-            ):
-                self._error_expected("assignment operator", op_token)
-            self._advance()
-            val_expr = self.parse_expr()
-            return Assign(
-                name=name_token.lexeme,
-                op=op_token.lexeme,
-                op_line=op_token.line,
-                op_col=op_token.col,
-                value=val_expr,
-                line=name_token.line,
-                col=name_token.col,
-            )
+    def parse_assignment_without_semi(self) -> Union[Assign, IndexAssign, PathAssign]:
+        """assignment = IDENT { '[' expr ']' | '.' IDENT } assignOp expr ;"""
+        name_tok, steps, _ = self._parse_place(allow_method_call=False)
+        return self._finish_place_assignment(name_tok, steps)
 
     def parse_print_stmt(self) -> Print:
         """printStmt = 'print' '(' expr ')' ';' ;"""
@@ -527,8 +684,12 @@ class Parser:
             init = self.parse_var_decl()
         elif self._check(TokenType.IDENT):
             next_tok = self._peek_next()
-            if next_tok.type == TokenType.LBRACKET:
-                init = self.parse_index_assign_stmt()
+            if next_tok.type == TokenType.IN:
+                return self._parse_for_in_rest(for_token)
+            if next_tok.type in (TokenType.LBRACKET, TokenType.DOT):
+                name_tok, steps, _ = self._parse_place(allow_method_call=False)
+                init = self._finish_place_assignment(name_tok, steps)
+                self._consume(TokenType.SEMI, "';'")
             else:
                 init = self.parse_assign_stmt()
         else:
@@ -552,6 +713,23 @@ class Parser:
             init=init,
             cond=cond,
             update=update,
+            body=body,
+            line=for_token.line,
+            col=for_token.col,
+        )
+
+    def _parse_for_in_rest(self, for_token: Token) -> ForIn:
+        """forInStmt = 'for' '(' IDENT 'in' expr ')' block ; ('for' '(' already consumed)"""
+        var_tok = self._consume(TokenType.IDENT, "identifier")
+        self._consume(TokenType.IN, "'in'")
+        iterable = self.parse_expr()
+        self._consume(TokenType.RPAREN, "')'")
+        body = self.parse_block()
+        return ForIn(
+            var_name=var_tok.lexeme,
+            var_line=var_tok.line,
+            var_col=var_tok.col,
+            iterable=iterable,
             body=body,
             line=for_token.line,
             col=for_token.col,
@@ -661,6 +839,29 @@ class Parser:
             line=receiver_tok.line,
             col=receiver_tok.col,
         )
+
+    def _parse_struct_literal(self) -> StructLiteral:
+        """structLiteral = IDENT '{' [ fieldInit { ',' fieldInit } [ ',' ] ] '}' ;
+        fieldInit = IDENT ':' expr ;
+        """
+        name_tok = self._consume(TokenType.IDENT, "identifier")
+        lbrace = self._consume(TokenType.LBRACE, "'{'")
+        self._enter_nested(lbrace)
+        fields: list[FieldInit] = []
+        try:
+            while not self._check(TokenType.RBRACE):
+                f_tok = self._consume(TokenType.IDENT, "field name")
+                self._consume(TokenType.COLON, "':'")
+                value = self.parse_expr()
+                fields.append(FieldInit(name=f_tok.lexeme, value=value, line=f_tok.line, col=f_tok.col))
+                if self._check(TokenType.COMMA):
+                    self._advance()
+                    continue
+                break
+            self._consume(TokenType.RBRACE, "'}'")
+        finally:
+            self._exit_nested()
+        return StructLiteral(struct_name=name_tok.lexeme, fields=fields, line=name_tok.line, col=name_tok.col)
 
     # -------------------------------------------------------------------------
     # Expression Parsing
@@ -781,23 +982,89 @@ class Parser:
             )
         return self._parse_postfix()
 
+    @staticmethod
+    def _variable_path(node: Expr):
+        """If node is Variable followed only by index/field steps, return
+        (Variable, steps); otherwise (None, None)."""
+        steps: list[PathStep] = []
+        while isinstance(node, (Index, FieldAccess)):
+            if isinstance(node, Index):
+                steps.append(PathStep(kind="index", index=node.index, line=node.line, col=node.col))
+            else:
+                steps.append(PathStep(kind="field", field=node.field, line=node.line, col=node.col))
+            node = node.target
+        if isinstance(node, Variable):
+            steps.reverse()
+            return node, steps
+        return None, None
+
     def _parse_postfix(self) -> Expr:
-        """postfix = primary { '[' expr ']' } ;"""
+        """postfix = primary { '[' expr ']' | '.' IDENT [ '(' args ')' ] } ;
+
+        A method call on a variable path (``v``, ``v[i]``, ``v.f`` ...) may
+        mutate in place; on any other value only non-mutating methods apply.
+        """
         node = self._parse_primary()
-        while self._check(TokenType.LBRACKET):
-            lbracket = self._advance()
-            self._enter_nested(lbracket)
-            index_expr = self.parse_expr()
-            self._consume(TokenType.RBRACKET, "']'")
-            self._exit_nested()
-            node = Index(
-                target=node,
-                index=index_expr,
-                line=lbracket.line,
-                col=lbracket.col,
-                start_line=node.start_line,
-                start_col=node.start_col,
-            )
+        while True:
+            if self._check(TokenType.LBRACKET):
+                lbracket = self._advance()
+                self._enter_nested(lbracket)
+                index_expr = self.parse_expr()
+                self._consume(TokenType.RBRACKET, "']'")
+                self._exit_nested()
+                node = Index(
+                    target=node,
+                    index=index_expr,
+                    line=lbracket.line,
+                    col=lbracket.col,
+                    start_line=node.start_line,
+                    start_col=node.start_col,
+                )
+            elif self._check(TokenType.DOT) and self._peek_next().type == TokenType.IDENT:
+                is_call = self._peek_at(2).type == TokenType.LPAREN
+                if is_call:
+                    root, steps = self._variable_path(node)
+                    self._advance()  # '.'
+                    method_tok = self._advance()
+                    args = self._parse_args()
+                    if root is not None:
+                        node = MethodCall(
+                            receiver_name=root.name,
+                            method=method_tok.lexeme,
+                            args=args,
+                            line=root.line,
+                            col=root.col,
+                            start_line=node.start_line,
+                            start_col=node.start_col,
+                            receiver_steps=steps,
+                        )
+                    else:
+                        # Method on a computed value, e.g. "abc".upper() or
+                        # line.trim().split(" "). Only non-mutating methods
+                        # are accepted by the analyzer.
+                        node = MethodCall(
+                            receiver_name="",
+                            method=method_tok.lexeme,
+                            args=args,
+                            line=method_tok.line,
+                            col=method_tok.col,
+                            start_line=node.start_line,
+                            start_col=node.start_col,
+                            receiver_expr=node,
+                        )
+                else:
+                    self._advance()  # '.'
+                    field_tok = self._advance()
+                    node = FieldAccess(
+                        target=node,
+                        field=field_tok.lexeme,
+                        line=field_tok.line,
+                        col=field_tok.col,
+                        start_line=node.start_line,
+                        start_col=node.start_col,
+                    )
+            else:
+                break
         return node
 
     def _parse_primary(self) -> Expr:
@@ -835,12 +1102,27 @@ class Parser:
             finally:
                 self._exit_nested()
             return ArrayLiteral(elements=elements, line=lbracket.line, col=lbracket.col)
-        elif tok.type in (TokenType.KW_ARRAY, TokenType.KW_LIST, TokenType.KW_STACK, TokenType.KW_QUEUE):
-            # newCollection = kind '<' elemType '>' '(' [ args ] ')'
+        elif tok.type in (
+            TokenType.KW_ARRAY,
+            TokenType.KW_LIST,
+            TokenType.KW_STACK,
+            TokenType.KW_QUEUE,
+            TokenType.KW_SET,
+            TokenType.KW_MAP,
+        ):
+            # newCollection = kind '<' type [ ',' type ] '>' '(' [ args ] ')'
             kind_tok = self._advance()
-            self._consume(TokenType.LT, "'<'")
-            elem_type = self.parse_elem_type()
-            self._consume(TokenType.GT, "'>'")
+            lt = self._consume(TokenType.LT, "'<'")
+            self._enter_nested(lt)
+            key_type: Optional[Type] = None
+            try:
+                if kind_tok.type == TokenType.KW_MAP:
+                    key_type = self.parse_type()
+                    self._consume(TokenType.COMMA, "','")
+                elem_type = self.parse_type()
+                self._consume(TokenType.GT, "'>'")
+            finally:
+                self._exit_nested()
 
             lparen = self._consume(TokenType.LPAREN, "'('")
             self._enter_nested(lparen)
@@ -861,13 +1143,23 @@ class Parser:
                 args=args,
                 line=kind_tok.line,
                 col=kind_tok.col,
+                key_type=key_type,
             )
         elif tok.type in (TokenType.IDENT, TokenType.MAIN):
             next_tok = self._peek_next()
             if next_tok.type == TokenType.LPAREN:
                 return self.parse_call()
-            elif next_tok.type == TokenType.DOT:
+            elif next_tok.type == TokenType.DOT and self._peek_at(3).type == TokenType.LPAREN:
                 return self.parse_method_call()
+            elif (
+                tok.type == TokenType.IDENT
+                and next_tok.type == TokenType.LBRACE
+                and (
+                    self._peek_at(2).type == TokenType.RBRACE
+                    or (self._peek_at(2).type == TokenType.IDENT and self._peek_at(3).type == TokenType.COLON)
+                )
+            ):
+                return self._parse_struct_literal()
             else:
                 self._advance()
                 return Variable(name=tok.lexeme, line=tok.line, col=tok.col)

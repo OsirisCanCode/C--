@@ -1,8 +1,8 @@
-S003_reserved_word.cmm:3:9: syntax error: 'break' is reserved for future use and cannot be used in this version
+S003_reserved_word.cmm:3:9: syntax error: 'enum' is reserved for future use and cannot be used in this version
   |
-3 |     let break = 1;
-  |         ^^^^^
+3 |     let enum = 1;
+  |         ^^^^
 what went wrong:
-  'break' is a reserved word saved for future versions of C--.
+  'enum' is a reserved word saved for future versions of C--.
 how to fix:
-  Rename this to a different name, for example 'break_val'.
+  Rename this to a different name, for example 'enum_val'.

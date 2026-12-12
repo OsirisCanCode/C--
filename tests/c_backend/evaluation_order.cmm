@@ -1,0 +1,27 @@
+module evaluation_order;
+
+fn show(tag: string, v: int) -> int {
+    print(tag + str(v));
+    return v;
+}
+
+fn pair(a: int, b: int) -> int { return a * 10 + b; }
+
+fn main() {
+    print(pair(show("a", 1), show("b", 2)));
+    print(show("x", 3) + show("y", 4) * show("z", 5));
+    mut l = list<int>();
+    l.push(show("p", 7));
+    let arr = [show("e0", 0), show("e1", 1), show("e2", 2)];
+    print(arr);
+    print(arr[show("i", 1)]);
+    mut m = map<int, int>();
+    m[show("k", 1)] = show("v", 2);
+    print(m);
+    mut g = array<array<int>>(2, array<int>(2, 0));
+    g[show("r", 1)][show("c", 0)] = show("val", 9);
+    g[show("r", 0)][show("c", 1)] += show("inc", 3);
+    print(g);
+    print(show("L", 1) < show("R", 2) && show("S", 3) > 0);
+    print(show("L", 0) > 1 || show("R", 5) > 1);
+}

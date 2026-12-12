@@ -1,0 +1,30 @@
+module builtin_coverage;
+
+fn main() {
+    let s = "a-b";
+    print(s.len()); print(s.contains("-")); print(s.find("b")); print(s.starts_with("a")); print(s.ends_with("b"));
+    print(s.substring(0, 1)); print(s.upper()); print(s.lower()); print(s.trim()); print(s.split("-")); print(s.words()); print(s.replace("-", "+"));
+    mut a = array<int>(3, 2);
+    a[0] = 9;
+    print(a.len()); print(a.contains(9)); print(a.index_of(2)); a.sort(); a.reverse(); print(a);
+    mut l = list<string>();
+    l.push("x"); l.push("w"); l.insert(0, "y");
+    print(l.len()); print(l.is_empty()); print(l.contains("w")); print(l.index_of("w")); print(l.pop()); print(l.remove(0));
+    l.push("b"); l.sort(); l.reverse(); print(l); l.clear(); print(l);
+    mut st = stack<float>();
+    st.push(1.5); st.push(2.5); print(st.peek()); print(st.pop()); print(st.len()); print(st.is_empty()); st.clear(); print(st);
+    mut q = queue<bool>();
+    q.enqueue(true); q.enqueue(false); print(q.peek()); print(q.dequeue()); print(q.len()); print(q.is_empty()); q.clear(); print(q);
+    mut se = set<string>();
+    se.add("p"); se.add("o"); se.remove("p"); print(se.contains("o")); print(se.len()); print(se.is_empty()); print(se.to_list()); se.clear(); print(se);
+    mut m = map<int, float>();
+    m.put(1, 0.5); m.put(2, 1.5); print(m.get(1)); print(m.get_or(3, -1.0)); print(m.contains(2)); print(m.remove(1));
+    print(m.keys()); print(m.values()); print(m.len()); print(m.is_empty()); m.clear(); print(m);
+    print(str(1) + str(1.5) + str(true) + str("s") + str(l) + str(m));
+    print(to_int(2.5)); print(to_float(2)); print(ord("A")); print(chr(66)); print(abs(-1)); print(min(1, 2)); print(max(1.5, 2.5));
+    print(sqrt(9.0)); print(pow(2, 10)); print(floor(1.5)); print(ceil(1.5)); print(join(s.split("-"), "/"));
+    print(parse_int("5") + 1); print(parse_float("1.5"));
+    let line = input();
+    let line2 = input("> ");
+    print(line + "|" + line2);
+}

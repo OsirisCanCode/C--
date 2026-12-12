@@ -1,0 +1,56 @@
+module student_report;
+
+// Ranks students by score with an insertion sort on structs.
+// Shows: struct with a list field, list<Student>, field updates through
+// an index (students[i].score += ...), str(), value semantics.
+
+struct Student {
+    name: string,
+    scores: list<int>,
+    total: int,
+}
+
+fn make(name: string, a: int, b: int, c: int) -> Student {
+    mut s = Student { name: name, scores: list<int>(), total: 0 };
+    s.scores.push(a);
+    s.scores.push(b);
+    s.scores.push(c);
+    for (x in s.scores) {
+        s.total += x;
+    }
+    return s;
+}
+
+fn main() {
+    mut students = list<Student>();
+    students.push(make("Asha", 81, 92, 77));
+    students.push(make("Ben", 95, 88, 91));
+    students.push(make("Chen", 70, 85, 99));
+
+    // bonus point for everyone: update fields in place through the list
+    for (mut i = 0; i < students.len(); i += 1) {
+        students[i].total += 1;
+    }
+
+    // insertion sort, highest total first
+    for (mut i = 1; i < students.len(); i += 1) {
+        let current = students[i];
+        mut j = i - 1;
+        while (j >= 0 && students[j].total < current.total) {
+            students[j + 1] = students[j];
+            j -= 1;
+        }
+        students[j + 1] = current;
+    }
+
+    mut rank = 1;
+    for (s in students) {
+        print(str(rank) + ". " + s.name + " " + str(s.total) + " " + str(s.scores));
+        rank += 1;
+    }
+
+    // value semantics: changing a copy leaves the list untouched
+    mut copy = students[0];
+    copy.name = "changed";
+    print(students[0].name);
+}

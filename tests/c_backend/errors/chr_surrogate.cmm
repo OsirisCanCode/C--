@@ -1,0 +1,5 @@
+module chr_surrogate;
+
+fn main() {
+    print(chr(55296));
+}

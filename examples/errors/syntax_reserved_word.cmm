@@ -1,4 +1,4 @@
 module main;
 fn main() {
-    let break = 1;
+    let enum = 1;
 }

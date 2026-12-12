@@ -1,0 +1,22 @@
+module word_frequency;
+
+// Reads a line count N, then N lines of text from standard input and
+// prints every distinct word with how often it appears, alphabetically.
+// Shows: input(), words(), lower(), map<string, int>, sort(), for-in.
+
+fn main() {
+    let n = parse_int(input());
+    mut counts = map<string, int>();
+    for (mut i = 0; i < n; i += 1) {
+        for (word in input().lower().words()) {
+            counts[word] = counts.get_or(word, 0) + 1;
+        }
+    }
+
+    mut words = counts.keys();
+    words.sort();
+    for (w in words) {
+        print(w + " " + str(counts[w]));
+    }
+    print("distinct: " + str(counts.len()));
+}

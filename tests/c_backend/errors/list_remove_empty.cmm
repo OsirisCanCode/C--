@@ -1,0 +1,6 @@
+module list_remove_empty;
+
+fn main() {
+    mut l = list<int>();
+    print(l.remove(0));
+}

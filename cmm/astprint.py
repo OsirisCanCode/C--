@@ -8,11 +8,17 @@ from cmm.ast_nodes import (
     ArrayLiteral,
     BinaryOp,
     Block,
+    BreakStmt,
     Call,
     CallStmt,
     CaseClause,
+    ConstDecl,
+    ContinueStmt,
     DoWhile,
+    FieldAccess,
+    FieldInit,
     For,
+    ForIn,
     FunctionDef,
     If,
     Index,
@@ -21,9 +27,13 @@ from cmm.ast_nodes import (
     MethodCall,
     NewCollection,
     Param,
+    PathAssign,
+    PathStep,
     Print,
     Program,
     ReturnStmt,
+    StructDef,
+    StructLiteral,
     SwitchStmt,
     UnaryOp,
     VarDecl,
@@ -93,13 +103,36 @@ def format_ast(node: ASTNode, role: Optional[str] = None, level: int = 0) -> str
     elif isinstance(node, Call):
         fields_str = f'name={_escape_string(node.name)}'
     elif isinstance(node, MethodCall):
-        fields_str = f'receiver={_escape_string(node.receiver_name)}, method={_escape_string(node.method)}'
+        if node.receiver_expr is not None:
+            fields_str = f'method={_escape_string(node.method)}'
+        else:
+            fields_str = f'receiver={_escape_string(node.receiver_name)}, method={_escape_string(node.method)}'
     elif isinstance(node, NewCollection):
+        key_str = f', key_type={_escape_string(str(node.key_type))}' if node.key_type else ""
         type_str = f', elem_type={_escape_string(str(node.elem_type))}' if node.elem_type else ""
-        fields_str = f'kind={_escape_string(node.kind)}{type_str}'
+        fields_str = f'kind={_escape_string(node.kind)}{key_str}{type_str}'
     elif isinstance(node, CaseClause):
         vals = ", ".join(repr(v) for v in node.values)
         fields_str = f'values=[{vals}]'
+    elif isinstance(node, ConstDecl):
+        fields_str = f'name={_escape_string(node.name)}'
+    elif isinstance(node, StructDef):
+        fields_str = f'name={_escape_string(node.name)}'
+    elif isinstance(node, (FieldInit,)):
+        fields_str = f'name={_escape_string(node.name)}'
+    elif isinstance(node, StructLiteral):
+        fields_str = f'struct={_escape_string(node.struct_name)}'
+    elif isinstance(node, FieldAccess):
+        fields_str = f'field={_escape_string(node.field)}'
+    elif isinstance(node, PathAssign):
+        fields_str = f'name={_escape_string(node.name)}, op={_escape_string(node.op)}'
+    elif isinstance(node, PathStep):
+        if node.kind == "field":
+            fields_str = f'kind="field", field={_escape_string(node.field or "")}'
+        else:
+            fields_str = 'kind="index"'
+    elif isinstance(node, ForIn):
+        fields_str = f'var={_escape_string(node.var_name)}'
     elif isinstance(node, Literal):
         if node.type == "int":
             val_str = str(node.value)
@@ -122,8 +155,17 @@ def format_ast(node: ASTNode, role: Optional[str] = None, level: int = 0) -> str
     # 2. Collect child nodes with roles
     children: list[tuple[str, ASTNode]] = []
     if isinstance(node, Program):
+        for sd in node.structs:
+            children.append(("struct", sd))
+        for cd in node.consts:
+            children.append(("const", cd))
         for fn in node.functions:
             children.append(("function", fn))
+    elif isinstance(node, StructDef):
+        for f in node.fields:
+            children.append(("field", f))
+    elif isinstance(node, ConstDecl):
+        children.append(("init", node.init))
     elif isinstance(node, FunctionDef):
         for p in node.params:
             children.append(("param", p))
@@ -168,8 +210,29 @@ def format_ast(node: ASTNode, role: Optional[str] = None, level: int = 0) -> str
         for arg in node.args:
             children.append(("arg", arg))
     elif isinstance(node, MethodCall):
+        if node.receiver_expr is not None:
+            children.append(("receiver", node.receiver_expr))
+        for st in node.receiver_steps:
+            children.append(("step", st))
         for arg in node.args:
             children.append(("arg", arg))
+    elif isinstance(node, PathAssign):
+        for st in node.steps:
+            children.append(("step", st))
+        children.append(("value", node.value))
+    elif isinstance(node, PathStep):
+        if node.index is not None:
+            children.append(("index", node.index))
+    elif isinstance(node, ForIn):
+        children.append(("iterable", node.iterable))
+        children.append(("body", node.body))
+    elif isinstance(node, StructLiteral):
+        for fi in node.fields:
+            children.append(("field", fi))
+    elif isinstance(node, FieldInit):
+        children.append(("value", node.value))
+    elif isinstance(node, FieldAccess):
+        children.append(("target", node.target))
     elif isinstance(node, CallStmt):
         children.append(("call", node.call))
     elif isinstance(node, Index):

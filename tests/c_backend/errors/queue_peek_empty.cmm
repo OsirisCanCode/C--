@@ -1,0 +1,8 @@
+module queue_peek_empty;
+
+fn main() {
+    mut q = queue<string>();
+    q.enqueue("a");
+    print(q.dequeue());
+    print(q.peek());
+}

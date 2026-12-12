@@ -1,0 +1,5 @@
+module float_pow_zero_negative;
+
+fn main() {
+    print(pow(0.0, -1.0));
+}

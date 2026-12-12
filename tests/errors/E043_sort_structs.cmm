@@ -1,0 +1,6 @@
+module m;
+struct P { x: int }
+fn main() {
+    mut ps = list<P>();
+    ps.sort();
+}

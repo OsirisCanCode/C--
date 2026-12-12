@@ -1,0 +1,5 @@
+module floor_overflow;
+
+fn main() {
+    print(floor(1.0e300));
+}

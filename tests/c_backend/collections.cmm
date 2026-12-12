@@ -1,0 +1,68 @@
+module collections;
+
+const PRIMES = [2, 3, 5, 7];
+const NAMES = ["b", "a", "c"];
+const N = 4;
+const HALF = N / 2;
+const GREETING = "hi";
+const RATE = 0.25;
+const SUM = PRIMES[1] + PRIMES[2];
+
+fn main() {
+    print(PRIMES); print(NAMES); print(SUM); print(GREETING + "!"); print(RATE * 2.0); print(HALF);
+    mut m = map<string, int>();
+    m["b"] = 2; m["a"] = 1; m["c"] = 3;
+    print(m);
+    print(m.remove("a"));
+    m["a"] = 10;
+    print(m); print(m.keys()); print(m.values()); print(m.len());
+    print(m.get_or("zz", -1) + m.get("b"));
+    print(m.contains("c"));
+    for (k in m) { print(k + "=" + str(m[k])); }
+    mut st = set<int>();
+    st.add(5); st.add(1); st.add(5); st.add(3);
+    print(st); print(st.to_list()); print(st.contains(1));
+    st.remove(1);
+    print(st); print(st.len()); print(st.is_empty());
+    st.clear(); print(st.is_empty());
+    mut bs = set<bool>(); bs.add(true); bs.add(false); bs.add(true); print(bs);
+    mut im = map<int, list<string>>();
+    im[3] = list<string>();
+    im[3].push("x");
+    im[3].push("y");
+    im[1] = im[3];
+    im[1].push("z");
+    print(im);
+    mut stk = stack<string>();
+    stk.push("a"); stk.push("b");
+    print(stk); print(stk.peek()); print(stk.pop()); print(stk.len());
+    mut q = queue<int>();
+    for (mut i = 0; i < 5; i += 1) { q.enqueue(i * i); }
+    print(q.dequeue()); print(q.dequeue()); print(q.peek()); print(q);
+    q.enqueue(100); print(q);
+    mut l = list<int>();
+    l.push(5); l.push(3); l.push(9); l.push(3); l.push(-1);
+    l.sort(); print(l);
+    l.reverse(); print(l);
+    l.insert(0, 42); l.insert(l.len(), 7); print(l);
+    print(l.remove(2)); print(l); print(l.index_of(3)); print(l.index_of(1000));
+    mut fl = list<float>(); fl.push(2.5); fl.push(-1.0); fl.push(0.0); fl.sort(); print(fl);
+    mut sl = list<string>(); sl.push("pear"); sl.push("Apple"); sl.push("apple"); sl.sort(); print(sl);
+    let arr = array<string>(3, "-");
+    print(arr); print(arr.len());
+    mut big = list<int>();
+    for (mut i = 0; i < 100000; i += 1) { big.push(i); }
+    mut total = 0;
+    for (v in big) { total += v; }
+    print(total);
+    mut mm = map<int, int>();
+    for (mut i = 0; i < 50000; i += 1) { mm[i % 1000] = mm.get_or(i % 1000, 0) + i; }
+    print(mm.len()); print(mm[999]);
+    for (mut i = 0; i < 1000; i += 2) { mm.remove(i); }
+    print(mm.len()); print(mm.keys().len());
+    mm[0] = 1; print(mm.keys()[499]);
+    let words = "the cat the dog the end".words();
+    mut freq = map<string, int>();
+    for (w in words) { freq[w] = freq.get_or(w, 0) + 1; }
+    print(freq);
+}

@@ -1,0 +1,12 @@
+E033_iterate_stack.cmm:4:15: semantic error: cannot iterate over a value of type stack<int>
+  |
+4 |     for (x in s) {
+  |               ^
+what went wrong:
+  A 'for (x in ...)' loop cannot walk through a value of type stack<int>.
+how to fix:
+  Loop over an array, list, set, map (its keys) or string. For a stack or
+  queue, take items out in a 'while' loop instead.
+      for (x in items) {
+            print(x);
+      }

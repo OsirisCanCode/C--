@@ -1,0 +1,9 @@
+E044_field_type.cmm:4:24: semantic error: field 'x' of struct 'Point' has type int, got float
+  |
+4 |     let p = Point { x: 1.5 };
+  |                        ^
+what went wrong:
+  The field 'x' of 'Point' holds int, but the value given is float.
+how to fix:
+  Give 'x' a value of type int. Use to_float(), to_int() or str() to
+  convert.

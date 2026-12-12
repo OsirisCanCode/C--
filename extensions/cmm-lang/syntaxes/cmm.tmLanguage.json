@@ -36,11 +36,11 @@
       "patterns": [
         {
           "name": "keyword.control.cmm",
-          "match": "\\b(if|else|while|do|for)\\b"
+          "match": "\\b(if|else|while|do|for|in|break|continue|return|switch|case|default)\\b"
         },
         {
           "name": "keyword.declaration.cmm",
-          "match": "\\b(let|mut|fn|module)\\b"
+          "match": "\\b(let|mut|fn|module|const|struct)\\b"
         },
         {
           "name": "support.function.builtin.cmm",
@@ -52,7 +52,7 @@
       "patterns": [
         {
           "name": "storage.type.cmm",
-          "match": "\\b(int|float|bool|string)\\b"
+          "match": "\\b(int|float|bool|string|array|list|stack|queue|set|map)\\b"
         }
       ]
     },

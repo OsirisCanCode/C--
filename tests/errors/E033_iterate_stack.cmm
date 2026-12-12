@@ -1,0 +1,7 @@
+module m;
+fn main() {
+    let s = stack<int>();
+    for (x in s) {
+        print(x);
+    }
+}

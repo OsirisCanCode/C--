@@ -1,0 +1,7 @@
+module set_remove_missing;
+
+fn main() {
+    mut s = set<string>();
+    s.add("x\"y");
+    s.remove("q\\z\"");
+}

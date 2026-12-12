@@ -1,0 +1,4 @@
+module m;
+fn main() {
+    let m = map<float, int>();
+}

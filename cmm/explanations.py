@@ -51,6 +51,8 @@ class ExplanationContext:
             return f"{t}()"
         elif t.startswith("queue<"):
             return f"{t}()"
+        elif t.startswith(("set<", "map<")):
+            return f"{t}()"
         return "0"
 
 
@@ -367,7 +369,7 @@ EXPLANATIONS: dict[str, Explanation] = {
     ),
     "E024": Explanation(
         what="Values of type {type} cannot be accessed with '[...]'.",
-        fix="Only strings, arrays, and lists can be indexed with '[position]'.",
+        fix="Only strings, arrays, lists and maps can be indexed with '[...]'.",
         example=None,
         example_type="none",
     ),
@@ -385,7 +387,7 @@ EXPLANATIONS: dict[str, Explanation] = {
         suggestion_type="method",
     ),
     "E027": Explanation(
-        what="Every item in an array literal '[...]' must have the same primitive type.",
+        what="Every item in an array literal '[...]' must have the same type.",
         fix="Make sure all elements have matching types, for example all int or all string.",
         example="[1, 2, 3]",
         example_type="exact",
@@ -502,13 +504,125 @@ EXPLANATIONS: dict[str, Explanation] = {
         example="array<int>(5, 0)",
         example_type="exact",
     ),
+    "R015": Explanation(
+        what="The {kind} does not contain {key}.",
+        fix=lambda ctx: (
+            "Check with 'contains(...)' first, or use 'get_or(key, default)' to supply a fallback value."
+            if ctx.get("kind", "map") == "map"
+            else "Check with 'contains(...)' before removing the value."
+        ),
+        example="if (counts.contains(word)) {\n      print(counts[word]);\n}",
+        example_type="pattern",
+    ),
+    "R016": Explanation(
+        what="The built-in function '{name}' cannot work with this value: {reason}.",
+        fix="Check the value before calling '{name}'.",
+        example=None,
+        example_type="none",
+    ),
+
+    # -------------------------------------------------------------------------
+    # v0.3 Semantic Diagnostics (E032 - E046)
+    # -------------------------------------------------------------------------
+    "E032": Explanation(
+        what="'{word}' jumps out of (or ahead in) a loop, but it is not inside any loop here.",
+        fix="Move '{word}' inside a 'while', 'do', or 'for' loop, or remove it.",
+        example="while (true) {\n      break;\n}",
+        example_type="pattern",
+    ),
+    "E033": Explanation(
+        what="A 'for (x in ...)' loop cannot walk through a value of type {type}.",
+        fix="Loop over an array, list, set, map (its keys) or string. For a stack or queue, take items out in a 'while' loop instead.",
+        example="for (x in items) {\n      print(x);\n}",
+        example_type="pattern",
+    ),
+    "E034": Explanation(
+        what="Type {type} cannot be used as a {kind}.",
+        fix="Use int, string or bool for map keys and set elements.",
+        example="map<string, int>()",
+        example_type="pattern",
+    ),
+    "E035": Explanation(
+        what="There is no type named '{name}'.",
+        fix="Define it first with 'struct {name} { ... }', or check the spelling of the type name.",
+        example=lambda ctx: f"struct {ctx.get('name', 'Point')} {{ x: int }}",
+        example_type="pattern",
+        suggestion_type="type",
+    ),
+    "E036": Explanation(
+        what="A struct named '{name}' is already defined in this module.",
+        fix="Rename one of the two structs so every struct name is unique.",
+        example=None,
+        example_type="none",
+    ),
+    "E037": Explanation(
+        what="Values of type {type} do not have a field named '{name}'.",
+        fix=lambda ctx: f"Use one of the fields of {ctx.get('type', 'this struct')}: {ctx.get('available_fields', '(none)')}.",
+        example=None,
+        example_type="none",
+        suggestion_type="field",
+    ),
+    "E038": Explanation(
+        what="Creating a '{struct}' needs a value for every field, but '{name}' was not given.",
+        fix="Add '{name}: <value>' inside the braces. C-- never fills in default values.",
+        example=None,
+        example_type="none",
+    ),
+    "E039": Explanation(
+        what="The field '{name}' appears more than once in '{struct}'.",
+        fix="Keep only one '{name}' entry.",
+        example=None,
+        example_type="none",
+    ),
+    "E040": Explanation(
+        what="The struct '{name}' contains itself directly ({chain}), so a value of it could never be finished.",
+        fix="Store the inner values in a list instead, for example 'children: list<{name}>'.",
+        example=None,
+        example_type="none",
+    ),
+    "E041": Explanation(
+        what="A 'const' value is worked out before the program starts, so it cannot call '{name}'.",
+        fix="Use only literals, operators and other constants in a 'const' value, or make it a 'let' variable inside a function.",
+        example="const LIMIT = 100 * 1000;",
+        example_type="pattern",
+    ),
+    "E042": Explanation(
+        what="'{name}' is a constant (declared with 'const'), so it can never be changed.",
+        fix="Copy it into a 'mut' variable inside your function and change the copy.",
+        example=lambda ctx: f"mut local = {ctx.get('name', 'LIMIT')};",
+        example_type="pattern",
+    ),
+    "E043": Explanation(
+        what="The method '{name}' has to compare items, but {elem} values cannot be compared in C--.",
+        fix="Use '{name}' on collections of int, float, string or bool, or write a loop that compares the fields you care about.",
+        example=None,
+        example_type="none",
+    ),
+    "E044": Explanation(
+        what="The field '{name}' of '{struct}' holds {expected_type}, but the value given is {got_type}.",
+        fix="Give '{name}' a value of type {expected_type}. Use to_float(), to_int() or str() to convert.",
+        example=None,
+        example_type="none",
+    ),
+    "E045": Explanation(
+        what="This map uses {expected_type} keys, but the key given is {got_type}.",
+        fix="Use a key of type {expected_type}. Use str(), to_int() or parse_int() to convert if needed.",
+        example=None,
+        example_type="none",
+    ),
+    "E046": Explanation(
+        what="The method '{name}' changes the value it is called on, but here that value is a temporary result that is thrown away.",
+        fix="Store the value in a 'mut' variable first, then call '{name}' on that variable.",
+        example=lambda ctx: f"mut items = list<int>();\nitems.{ctx.get('name', 'push')}(1);" if ctx.get('name', 'push') == 'push' else "mut items = list<int>();",
+        example_type="pattern",
+    ),
 
     # -------------------------------------------------------------------------
     # Transpile Diagnostics (T001)
     # -------------------------------------------------------------------------
     "T001": Explanation(
-        what="The C backend only supports the v0.1 feature subset and cannot compile {feature}.",
-        fix="Use the reference interpreter ('cmm run') to run programs using v0.2 features.",
+        what="The C backend cannot compile {feature}. Every valid C-- program is meant to transpile, so this is an internal limitation of the backend rather than a mistake in your program.",
+        fix="Run the program with the reference interpreter ('cmm run') and report the construct that failed to transpile.",
         example=None,
         example_type="none",
     ),

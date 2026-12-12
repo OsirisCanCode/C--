@@ -50,16 +50,21 @@
 | Category | Syntax & Constructs | Specification Details |
 |:---|:---|:---|
 | **Structure** | `module <name>;`<br>`fn main() { ... }` | Single-file modules with an explicit `main` entry point. Functions defined at module scope. |
-| **Functions** | `fn name(a: int) -> int { ... }` | First-class functions, typed parameters, explicit return types, void functions, recursion stack depth safeguards (1000). |
+| **Functions** | `fn name(a: int) -> int { ... }` | Named top-level functions, typed parameters, explicit return types, void functions, recursion stack depth safeguards (1000). |
 | **Data Types** | `int`, `float`, `bool`, `string` | **`int`**: 64-bit signed two's complement.<br>**`float`**: 64-bit IEEE-754 double precision.<br>**`bool`**: Strict boolean (`true`, `false`).<br>**`string`**: UTF-8 immutable text with indexing and `.len()`. |
-| **Collections** | `array<T>(size, fill)`<br>`list<T>()`<br>`stack<T>()`<br>`queue<T>()` | Fixed-size arrays, dynamic lists, LIFO stacks, FIFO queues. Deep-copy value semantics on assignment and parameter passing. |
+| **Collections** | `array<T>(size, fill)`<br>`list<T>()`<br>`stack<T>()`<br>`queue<T>()`<br>`set<T>()`<br>`map<K, V>()` | Fixed-size arrays, dynamic lists, LIFO stacks, FIFO queues, hash sets and hash maps (insertion-ordered). Elements may be any type, so `array<array<int>>` and `map<string, list<int>>` work. Deep-copy value semantics on assignment and parameter passing. |
 | **Variables** | `let x = <expr>;`<br>`mut y = <expr>;` | `let` declares an immutable binding.<br>`mut` declares a mutable variable allowed to receive reassignment. |
 | **Assignments** | `=`, `+=`, `-=`, `*=`, `/=`, `%=` | Pure statements. Compound operators perform checked arithmetic matching the operator rules. |
 | **Scoping** | Lexical blocks `{ ... }` | Block scoping with support for inner-scope shadowing. Initializers evaluated before binding. |
 | **Control Flow** | `if`, `else if`, `else`<br>`switch (val) { case ...: ... default: ... }` | Mandatory braces `{}`; conditions must evaluate to `bool`. Multi-branch `switch` with exact type checking and duplicate protection. |
-| **Loops** | `while`, `do-while`, `for` | `while` loops, `do-while` loops (guaranteed to execute at least once), and `for (init; cond; update)`. |
+| **Loops** | `while`, `do-while`, `for`, `for (x in c)`<br>`break`, `continue` | `while` loops, `do-while` loops (guaranteed to execute at least once), `for (init; cond; update)`, and for-each over arrays, lists, sets, map keys and strings. |
+| **Structs & Constants** | `struct P { x: int, y: int }`<br>`P { x: 1, y: 2 }`, `p.x += 1`<br>`const MOD = 1000000007;` | User-defined record types with value semantics and nested field assignment; module-level constants. |
 | **Operators** | `!`, `-`<br>`*`, `/`, `%`<br>`+`, `-`<br `<`, `>`, `<=`, `>=`<br>`==`, `!=`<br>`&&`, `\|\|` | Standard C precedence; truncating division toward zero; short-circuiting `&&` and `\|\|`; automatic `int` $\rightarrow$ `float` widening. |
-| **I/O & Stdlib** | `print(<expr>);`<br>`read_line()`<br>`parse_int(s)`, `parse_float(s)` | Built-in output statement, interactive stdin console reading, and robust numeric parsing helpers. |
+| **I/O & Stdlib** | `print(<expr>);`<br>`input()`, `input(prompt)`<br>`parse_int(s)`, `parse_float(s)`<br>`str`, `to_int`, `to_float`, `ord`, `chr`<br>`abs`, `min`, `max`, `sqrt`, `pow`, `floor`, `ceil`, `join` | Output, stdin line reading, numeric parsing, conversions and math. Strings support `+`, ordering, and `split`, `words`, `trim`, `find`, `substring`, `replace`, `upper`, `lower`, `contains`, `starts_with`, `ends_with`. |
+
+### What C-- is for
+
+**C-- is the safe language for algorithms and data structures**: learning DSA, coding interviews and auto-graded judges, where code must be sandboxed, deterministic and explain its own errors. The v0.3 "Algorithms Edition" additions (break/continue, for-each, maps, sets, structs, nested collections, string tools, math) exist for that job. See [`docs/LANGUAGE_GAP_ANALYSIS.md`](docs/LANGUAGE_GAP_ANALYSIS.md) for the analysis, the full requirements list with status, and a reference for the new features. Example programs are in [`examples/algorithms/`](examples/algorithms/): BFS, Dijkstra, knapsack DP, topological sort, bracket matching, word frequency and struct ranking.
 
 ---
 
@@ -403,14 +408,14 @@ overflow.cmm:4:16: runtime error: 64-bit signed integer overflow
 
 ## 8. C99 Transpiler Backend
 
-C-- includes an optimizing C99 transpiler (`cmm transpile <file> -o <out.c>`) conforming strictly to the ISO C99 standard.
+C-- includes a C99 transpiler (`cmm transpile <file> -o <out.c>`) that supports the whole language: strings, arrays, lists, stacks, queues, maps, sets, structs, nested collections, `for (x in ...)`, `switch`, constants and every built-in. The native program behaves exactly like `cmm run`, with the same output, the same runtime diagnostics (including the "what went wrong / how to fix" explanations) and the same exit codes, and it runs much faster. A sieve over 3 million numbers takes 21.7 s in the interpreter and 0.46 s natively.
 
 ### Transpiler Properties
-- **ISO C99 Conforming**: Emits standard C code using only standard headers (`<stdint.h>`, `<stdio.h>`, `<stdlib.h>`, `<string.h>`, `<stdbool.h>`, `<float.h>`, `<inttypes.h>`). No non-standard extensions or compiler-specific builtins (`__builtin_*`) are used.
-- **Checked Arithmetic**: Lowers operations to inline `static` helper functions (`cmm_add`, `cmm_sub`, `cmm_mul`, `cmm_div`, etc.) performing mathematical overflow and division-by-zero checks.
-- **Shortest Round-Trip Float Printing**: Emits a custom C99 floating-point formatter matching the specification (§9.1) byte-for-byte.
-- **Warning-Free Compilation**: Emits clean C that compiles with `-Wall -Werror -pedantic` without warnings.
-- **Stack-Only Memory**: No heap allocation (`malloc`/`free`). Zero risk of memory leaks or use-after-free bugs.
+- **One self-contained file**: Emits standard C using only the C99 standard library (`<stdint.h>`, `<inttypes.h>`, `<stdbool.h>`, `<stdio.h>`, `<stdlib.h>`, `<string.h>`, `<float.h>`, `<math.h>`). There are no other dependencies, extensions or `__builtin_*` calls. Only the runtime pieces a program actually uses are emitted.
+- **Same checks as the interpreter**: Integer overflow, division by zero, float overflow, index bounds, empty pops, missing map keys, size limits, bad conversions and call depth all stop the program with the interpreter's R-code, message and exit code 2.
+- **Same semantics**: Collections and structs have value semantics. They are implemented with reference counting and copy-on-write, so copies are cheap and memory is freed deterministically. Maps and sets keep insertion order. Strings are UTF-8 and index by character. `upper()`/`lower()` follow the same Unicode rules as the interpreter, and floats print in the shortest round-trip form.
+- **Warning-free**: The output compiles with `-std=c99 -Wall -Wextra -pedantic -Werror` under Clang and GCC. The test suite checks this for every example, and checks that native output is byte-identical to the interpreter (`tests/test_codegen_c.py`).
+- **Not enforced natively**: `--max-steps` (R005) is interpreter-only, so an infinite loop in a native binary runs until you stop it.
 
 ### Transpiling and Compiling Natively
 
@@ -419,8 +424,8 @@ C-- includes an optimizing C99 transpiler (`cmm transpile <file> -o <out.c>`) co
 # 1. Transpile to C99
 cmm transpile demo.cmm -o demo.c
 
-# 2. Compile natively with maximum warnings enabled
-cc -std=c99 -Wall -Werror demo.c -o demo
+# 2. Compile natively with maximum warnings enabled (-lm links sqrt/pow/floor)
+cc -std=c99 -O2 -Wall -Wextra -pedantic -Werror demo.c -o demo -lm
 
 # 3. Execute native binary
 ./demo
@@ -430,7 +435,7 @@ cc -std=c99 -Wall -Werror demo.c -o demo
 ```powershell
 # MinGW / GCC
 cmm transpile demo.cmm -o demo.c
-gcc -std=c99 -Wall -Werror demo.c -o demo.exe
+gcc -std=c99 -O2 -Wall -Wextra -pedantic -Werror demo.c -o demo.exe -lm
 .\demo.exe
 
 # MSVC (Visual Studio Developer Command Prompt)
@@ -449,7 +454,7 @@ The C-- compiler, interpreter, and code generator have undergone a comprehensive
 |:---|:---|:---|
 | **CWE-94 / CWE-95**<br>Code Injection | Executing untrusted code via `eval()` or `exec()` | **Hardened**: Neither `eval()`, `exec()`, `compile()`, `pickle`, nor `ctypes` are used anywhere in the codebase. Parsing and interpretation are 100% AST-based. |
 | **CWE-78**<br>OS Command Injection | Executing shell commands via untrusted input | **Zero Shell Invocation**: The compiler core never invokes `os.system()`, `os.popen()`, or shell processes. CLI and tests use explicit argument lists without `shell=True`. |
-| **CWE-119 / CWE-120**<br>Buffer Overflow | Corrupting memory through out-of-bounds access | **Eliminated by Design**: C-- contains no pointers, no pointer arithmetic, and no manual memory management. Stack memory only in transpiled C. |
+| **CWE-119 / CWE-120**<br>Buffer Overflow | Corrupting memory through out-of-bounds access | **Eliminated by Design**: C-- contains no pointers, no pointer arithmetic, and no manual memory management. Transpiled C bounds-checks every index and manages heap memory only inside the generated runtime (reference counting, verified with ASan/UBSan). |
 | **CWE-476**<br>NULL Pointer Dereference | Application crash / exploit via null access | **Eliminated by Design**: Null pointers do not exist in the C-- grammar or type system. |
 | **CWE-416 / CWE-401**<br>Use-After-Free / Leaks | Dangling pointers or memory exhaustion | **Eliminated by Design**: Dynamic heap allocation (`malloc`/`free`) is forbidden. Variables reside entirely on the execution stack. |
 | **CWE-190**<br>Integer Overflow | Integer wrapping leading to security bypasses | **Trapped**: Every integer operation is checked against $[-2^{63}, 2^{63}-1]$. Overflow immediately traps with `R001` (exit code 2). |
@@ -462,7 +467,7 @@ The C-- compiler, interpreter, and code generator have undergone a comprehensive
 
 ## 10. Testing & Quality Assurance
 
-The codebase includes an exhaustive test suite of **416 tests** validating lexical analysis, parsing, semantic analysis, float formatting, interpretation, CLI behaviors, example programs, v0.2 language features, beginner-friendly error diagnostics, and C99 code generation:
+The codebase includes a test suite of **597 tests** validating lexical analysis, parsing, semantic analysis, float formatting, interpretation, CLI behaviors, example programs, v0.2 and v0.3 language features, beginner-friendly error diagnostics, and C99 code generation:
 
 ```bash
 # Run the complete test suite
@@ -474,15 +479,17 @@ pytest -v
 - [`tests/test_lexer.py`](./tests/test_lexer.py): 40 tests covering all tokens, keywords, operators, and lexical errors (L001–L012).
 - [`tests/test_parser.py`](./tests/test_parser.py): 46 tests covering grammar rules, operator precedence, associativity, S001–S004, and AST printing.
 - [`tests/test_analyzer.py`](./tests/test_analyzer.py): 42 tests covering scope stacks, immutable binding, cascade suppression, and E001–E007.
-- [`tests/test_v02.py`](./tests/test_v02.py): 48 tests covering functions, collections (arrays, lists, stacks, queues), switch statements, and stdlib I/O.
+- [`tests/test_v02.py`](./tests/test_v02.py): 49 tests covering functions, collections (arrays, lists, stacks, queues), switch statements, and stdlib I/O.
+- [`tests/test_v03.py`](./tests/test_v03.py): 135 tests covering break/continue, for-in, strings, math, nested collections, maps, sets, structs, constants, the algorithm examples, C backend parity, and a check that every golden error file triggers its named code.
 - [`tests/test_formatting.py`](./tests/test_formatting.py): 26 tests covering shortest round-trip float representations (§9.1).
 - [`tests/test_interpreter.py`](./tests/test_interpreter.py): 51 tests covering truncating arithmetic, 64-bit limits, short-circuiting, and R001–R014.
 - [`tests/test_cli.py`](./tests/test_cli.py): 39 tests covering CLI commands, exit codes (0/1/2/3/4/70), I/O handling, and debug traces.
 - [`tests/test_examples.py`](./tests/test_examples.py): 30 tests covering all normative examples with byte-exact stdout/stderr matching, plus CRLF and UTF-8 BOM parity.
-- [`tests/test_codegen_c.py`](./tests/test_codegen_c.py): 16 tests covering C99 code generation, native GCC/Clang compilation, and execution parity.
-- [`tests/test_error_help.py`](./tests/test_error_help.py): 78 tests covering plain-language jargon scanner, Damerau-Levenshtein suggestions, renderer edge cases, and 59 golden error programs in [`tests/errors/`](./tests/errors/).
+- [`tests/test_codegen_c.py`](./tests/test_codegen_c.py): 75 tests that transpile every example, the algorithm suite, the stress programs in `tests/c_backend/` and 48 runtime-error programs, compile each with `-Wall -Wextra -pedantic -Werror`, and check native output is byte-identical to the interpreter.
+- [`tests/test_error_help.py`](./tests/test_error_help.py): 95 tests covering plain-language jargon scanner, Damerau-Levenshtein suggestions, renderer edge cases, and 78 golden error programs in [`tests/errors/`](./tests/errors/).
+- [`tests/test_web_seo.py`](./tests/test_web_seo.py): 28 tests covering the web server, pages, SEO metadata and the API.
 
-**Status: 416 passed in 8.4s.**
+**Status: 597 passed.**
 
 ---
 

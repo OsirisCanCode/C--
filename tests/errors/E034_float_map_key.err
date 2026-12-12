@@ -1,0 +1,9 @@
+E034_float_map_key.cmm:3:13: semantic error: type float cannot be used as a map key
+  |
+3 |     let m = map<float, int>();
+  |             ^^^
+what went wrong:
+  Type float cannot be used as a map key.
+how to fix:
+  Use int, string or bool for map keys and set elements.
+      map<string, int>()
