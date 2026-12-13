@@ -97,14 +97,24 @@ Optional environment variables for deployments:
 See [`SEO_CHECKLIST.md`](SEO_CHECKLIST.md) for search-engine setup.
 
 ### Deploying to Cloudflare
-The live site is a Cloudflare Worker that serves only static files (`wrangler.jsonc`). `scripts/build_static.py` pre-renders every page with the same templates as `web/server.py`, bundles the compiler for the browser, and downloads a pinned, checksum-verified Pyodide into `.cache/`:
+The site is static files plus the compiler running in the visitor's browser, so it needs no server code. `scripts/build_static.py` pre-renders every page with the same templates as `web/server.py`, bundles the compiler for the browser, and downloads a pinned, checksum-verified Pyodide into `.cache/`. `/api/*` requests are answered in the browser by `web/py/worker.js`, which runs the same `web/compiler_service.py` as the Python server.
+
+It is served from two places:
+
+| Where | Address | How it updates |
+|:---|:---|:---|
+| Cloudflare Worker `cmm-lang` (main) | <https://cmm-lang.ronitmexson9.workers.dev> | **Automatically.** Workers Builds runs `python3 scripts/build_static.py` then `npx wrangler deploy` on every push to `main`. Pushes to other branches get a preview build. |
+| Cloudflare Pages `cmm-lang` (copy) | <https://cmm-lang.pages.dev> | By hand, with the command below. Its canonical URLs point to the Worker address. |
+
+To deploy by hand (both places):
 
 ```bash
-SITE_URL=https://cmm-lang.ronitmexson9.workers.dev python3 scripts/build_static.py
+python3 scripts/build_static.py
 npx wrangler deploy
+npx wrangler pages deploy dist --project-name cmm-lang --branch main
 ```
 
-`/api/*` requests are answered in the browser by `web/py/worker.js`, which runs the same `web/compiler_service.py` as the Python server.
+`SITE_URL` sets the address used in canonical URLs and the sitemap; it defaults to the Worker address.
 
 ### Key Capabilities of the Web Studio
 - **Server-Rendered Pages:** `/` (overview), `/playground`, `/architecture`, `/pipeline`, `/reference`, and `/about` each have their own URL, metadata, and structured data, and work without JavaScript. In the browser they switch instantly via the History API, with back/forward support. Old `/#section` links redirect automatically.
