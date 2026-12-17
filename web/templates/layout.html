@@ -49,24 +49,21 @@
         </div>
 
         <nav class="nav-tabs" id="nav-tabs" aria-label="Primary navigation">
-            <a class="nav-tab" href="/" data-tab="overview" id="tab-btn-overview">Overview</a>
             <a class="nav-tab" href="/learn" data-tab="learn" id="tab-btn-learn">Learn</a>
+            <a class="nav-tab" href="/handbook" data-tab="handbook" id="tab-btn-handbook">Handbook</a>
+            <a class="nav-tab" href="/examples" data-tab="examples" id="tab-btn-examples">Examples</a>
             <a class="nav-tab" href="/playground" data-tab="playground" id="tab-btn-playground">Playground</a>
-            <a class="nav-tab" href="/architecture" data-tab="features" id="tab-btn-features">Architecture</a>
-            <a class="nav-tab" href="/pipeline" data-tab="pipeline" id="tab-btn-pipeline">Pipeline</a>
-            <a class="nav-tab" href="/reference" data-tab="syntax" id="tab-btn-syntax">Reference</a>
-            <a class="nav-tab" href="/about" data-tab="about" id="tab-btn-about">About</a>
             <span class="nav-indicator" id="nav-indicator" aria-hidden="true"></span>
         </nav>
 
         <div class="header-right">
-            <button class="cmdk-trigger js-only" id="btn-command-palette" title="Command palette" aria-label="Open command palette">
+            <button class="cmdk-trigger js-only" id="btn-command-palette" title="Search the site and examples" aria-label="Search">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
-                <span class="cmdk-label">Search commands</span>
+                <span class="cmdk-label">Search</span>
                 <kbd class="kbd" data-mod-key>Ctrl K</kbd>
             </button>
 
-            <div class="connection-status js-only" id="connection-status" title="Compiler backend status" role="status">
+            <div class="connection-status js-only" id="connection-status" title="Compiler status" role="status">
                 <span class="status-dot pending"></span>
                 <span class="status-label" id="status-label">Connecting</span>
             </div>
@@ -81,17 +78,35 @@
                 </svg>
             </button>
 
-            <a href="/document/C_Minus_Minus_Language_Specification_and_Compiler_Report.pdf" target="_blank" rel="noopener" class="doc-link-btn" title="Open formal language specification (PDF)">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
-                <span>Spec</span>
+            <a href="https://github.com/ronitmexson2924/C--" target="_blank" rel="noopener" class="icon-btn header-github" title="C-- on GitHub" aria-label="C-- on GitHub">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path></svg>
             </a>
 
-            <a href="https://github.com/ronitmexson2924/C--" target="_blank" rel="noopener" class="doc-link-btn" title="View source on GitHub">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"></path>
-                </svg>
-                <span>GitHub</span>
-            </a>
+            <a href="/install" class="btn btn-primary header-cta">Get started</a>
+
+            <details class="nav-menu" id="nav-menu">
+                <summary class="icon-btn nav-menu-btn" aria-label="Menu">
+                    <svg class="icon-open" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+                    <svg class="icon-close" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+                </summary>
+                <nav class="nav-menu-panel" aria-label="Site menu">
+                    <div class="nav-menu-group">
+                        <a href="/install">Get started</a>
+                        <a href="/learn">Learn</a>
+                        <a href="/handbook">Handbook</a>
+                        <a href="/examples">Examples</a>
+                        <a href="/playground">Playground</a>
+                    </div>
+                    <div class="nav-menu-group nav-menu-minor">
+                        <a href="/reference">Reference</a>
+                        <a href="/architecture">Architecture</a>
+                        <a href="/pipeline">Compiler pipeline</a>
+                        <a href="/changelog">Changelog</a>
+                        <a href="/about">About</a>
+                        <a href="https://github.com/ronitmexson2924/C--" target="_blank" rel="noopener">GitHub</a>
+                    </div>
+                </nav>
+            </details>
         </div>
     </header>
 
@@ -102,12 +117,12 @@
     <footer class="app-footer">
         <div class="footer-content">
             <div class="footer-left">
-                <span class="footer-item-strong">C-- Compiler Project</span>
+                <span class="footer-item-strong">C--</span>
                 <span class="footer-sep" aria-hidden="true">&middot;</span>
-                <span>SCOPE &middot; Center for AI Research</span>
+                <span>v0.2.0 &middot; MIT license</span>
             </div>
             <div class="footer-right">
-                <span>R. Mexson &middot; M. K. R. Panchal &middot; G. Gupta</span>
+                <span>Made by <a class="footer-link" href="https://ronitmesxon.xyz" target="_blank" rel="author noopener">Ronit Mexson</a> &middot; Mit Kumar Raju Panchal &middot; Garv Gupta</span>
                 <span class="footer-sep" aria-hidden="true">&middot;</span>
                 <button class="footer-link js-only" id="btn-shortcuts" title="Keyboard shortcuts">Shortcuts <kbd class="kbd">?</kbd></button>
             </div>

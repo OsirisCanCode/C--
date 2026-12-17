@@ -15,7 +15,7 @@ Two groups of learners, served by two tracks that share one course:
 
 The beginner track feeds into the DSA track. A learner who already knows the basics can start at DSA.
 
-Secondary audiences already served by the site: evaluators of the compiler project (faculty, reviewers) and developers curious about the language design.
+Secondary audiences already served by the site: developers curious about the language design, and people evaluating C-- as a project.
 
 ## Product Purpose
 
@@ -45,7 +45,7 @@ The safe language for algorithms and data structures. Every mistake a learner ma
 ## Brand Commitments
 
 - Name: "C--" (C Minus Minus). Guiding principle: "Safety by Removal".
-- Compiler Design Capstone at SCOPE (School of Computer Science & Engineering), Center for AI Research. Team: Ronit Mexson, Mit Kumar Raju Panchal and Garv Gupta. Faculty advisor: Prof. Hariharan R L.
+- Authors: Ronit Mexson (maintainer), Mit Kumar Raju Panchal and Garv Gupta. C-- is presented as an independent open-source product: no institution, course code, student IDs or advisor appear anywhere on the site.
 - Not related to GHC's C-- intermediate language. The site says so.
 
 ## Evidence on Hand

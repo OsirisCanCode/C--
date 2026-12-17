@@ -5,6 +5,11 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "cmm-lang",
   "compatibility_date": "2026-12-01",
+  // The main address. Deploying creates the DNS record on ronitmesxon.xyz.
+  "routes": [{ "pattern": "cmm.ronitmesxon.xyz", "custom_domain": true }],
+  // Keep the workers.dev address and per-branch preview links working too.
+  "workers_dev": true,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",

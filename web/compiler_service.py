@@ -27,7 +27,7 @@ GRADE_MAX_OUTPUT = 4000         # characters of a learner's output echoed back p
 
 SAMPLE_PRESETS = {
     "factorial": {
-        "title": "1. Factorial & Pure Recursion",
+        "title": "Factorial with recursion",
         "description": "Demonstrates typed function declaration, pure recursion, and call stack safety.",
         "code": """module main;
 
@@ -48,7 +48,7 @@ fn main() {
 """
     },
     "collections": {
-        "title": "2. Dynamic Lists & Slices",
+        "title": "Growing lists",
         "description": "Demonstrates heap-managed dynamic lists with push, pop, insert, remove, and contains.",
         "code": """module main;
 
@@ -75,7 +75,7 @@ fn main() {
 """
     },
     "stack_queue": {
-        "title": "3. LIFO Stacks & FIFO Queues",
+        "title": "Stacks and queues",
         "description": "Type-safe native ADTs without manual pointer management.",
         "code": """module main;
 
@@ -104,7 +104,7 @@ fn main() {
 """
     },
     "value_semantics": {
-        "title": "4. Deep-Copy Value Semantics (No Aliasing)",
+        "title": "Copies, not shared data",
         "description": "Proves that copying or passing collections copies state completely, eliminating dangling references.",
         "code": """module main;
 
@@ -128,7 +128,7 @@ fn main() {
 """
     },
     "switch_matching": {
-        "title": "5. Multi-Branch Switch-Case",
+        "title": "Choosing with switch",
         "description": "Multi-branch pattern matching on integers and strings with mandatory break.",
         "code": """module main;
 
@@ -158,7 +158,7 @@ fn main() {
 """
     },
     "transpile_demo": {
-        "title": "6. C99 Transpilation Showcase",
+        "title": "Ready for C",
         "description": "Program suitable for immediate transpilation into hardened ISO C99 code.",
         "code": """module main;
 
@@ -178,7 +178,7 @@ fn main() {
 """
     },
     "error_diagnostic": {
-        "title": "7. Friendly Diagnostics & Typo Correction",
+        "title": "A helpful error",
         "description": "Trigger the human-centric error engine with a typo to see the Levenshtein suggestion.",
         "code": """module main;
 
@@ -191,7 +191,7 @@ fn main() {
 """
     },
     "algorithms_bfs": {
-        "title": "8. Algorithms: Shortest Path with BFS",
+        "title": "Shortest path in a maze",
         "description": "Breadth-first search over a maze using nested arrays, a queue, break/continue and constants.",
         "code": """module grid_bfs;
 
@@ -248,7 +248,7 @@ fn main() {
 """
     },
     "maps_structs": {
-        "title": "9. Maps, Sets & Structs",
+        "title": "Maps, sets and structs",
         "description": "Word counting with map<string, int>, de-duplication with set<int>, and a list of structs updated in place.",
         "code": """module main;
 

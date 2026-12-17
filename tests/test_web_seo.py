@@ -163,7 +163,8 @@ def test_page_specific_structured_data(base_url):
 def test_active_view_is_server_rendered(base_url):
     body = fetch(base_url + "/reference")[2].decode("utf-8")
     assert 'class="tab-view active" id="view-syntax"' in body
-    assert 'class="nav-tab active" href="/reference"' in body
+    # Reference lives in the site menu, which marks the current page
+    assert '<a href="/reference" aria-current="page">' in body
     # Other content pages are not duplicated into this URL
     assert 'id="view-pipeline"' not in body
     # The playground shell is present but hidden, with an h2 heading
@@ -176,8 +177,11 @@ def test_active_view_is_server_rendered(base_url):
 
 def test_team_details(base_url):
     body = fetch(base_url + "/about")[2].decode("utf-8")
-    for text in ("Mit Kumar Raju Panchal", "24BAI0279", "Garv Gupta", "24BDS0169", "Ronit Mexson", "24BAI0036"):
+    for text in ("Mit Kumar Raju Panchal", "Garv Gupta", "Ronit Mexson"):
         assert text in body
+    # A product, not a class project: no institution, student IDs or advisor anywhere on the page
+    for text in ("SCOPE", "24BAI", "24BDS", "Hariharan", "Capstone", "advisor"):
+        assert text not in body
 
 
 def test_robots_txt(base_url):
@@ -186,6 +190,44 @@ def test_robots_txt(base_url):
     assert status == 200 and headers["Content-Type"].startswith("text/plain")
     assert "Disallow: /api/" in text
     assert f"Sitemap: {seo.absolute('/sitemap.xml')}" in text
+
+
+def test_maker_is_linked_from_every_page(base_url):
+    for path in ("/", "/about", "/learn"):
+        body = fetch(base_url + path)[2].decode("utf-8")
+        page = parse_page(body.encode("utf-8"))
+        graph = json.loads(page.jsonld[0])["@graph"]
+        maker = next(n for n in graph if n.get("@id") == seo.absolute("/#maker"))
+        assert maker["@type"] == "Person" and maker["name"] == seo.MAKER_NAME
+        assert seo.MAKER_URL in maker["sameAs"] and seo.MAKER_GITHUB in maker["sameAs"]
+        assert f'<meta name="author" content="{seo.MAKER_NAME}">' in body
+        assert f'href="{seo.MAKER_URL}"' in body  # footer credit
+    home = {n.get("@type"): n for n in json.loads(parse_page(fetch(base_url + "/")[2]).jsonld[0])["@graph"]}
+    assert home["SoftwareApplication"]["creator"] == {"@id": seo.absolute("/#maker")}
+    about = fetch(base_url + "/about")[2].decode("utf-8")
+    assert "Who made C--?" in about and seo.MAKER_GITHUB in about
+
+
+@pytest.mark.parametrize("path", ["/llms.txt", "/llms-full.txt", "/humans.txt"])
+def test_plain_text_files_for_ai_assistants(base_url, path):
+    status, headers, body = fetch(base_url + path)
+    text = body.decode("utf-8")
+    assert status == 200 and headers["Content-Type"].startswith("text/plain")
+    assert seo.MAKER_NAME in text and seo.absolute("/") in text
+    if path.startswith("/llms"):
+        assert text.startswith("# C-- (C Minus Minus)\n\n> ")
+        assert seo.absolute("/learn") in text and seo.REPO_URL in text
+
+
+def test_robots_welcomes_ai_crawlers(base_url):
+    text = fetch(base_url + "/robots.txt")[2].decode("utf-8")
+    for bot in ("GPTBot", "ClaudeBot", "PerplexityBot", "Google-Extended"):
+        assert f"User-agent: {bot}\n" in text
+
+
+def test_indexnow_key_file(base_url):
+    status, _, body = fetch(base_url + f"/{seo.INDEXNOW_KEY}.txt")
+    assert status == 200 and body.decode("utf-8") == seo.INDEXNOW_KEY
 
 
 def test_sitemap_xml(base_url):
@@ -251,7 +293,7 @@ def test_compression_caching_and_security_headers(base_url):
 
 
 def test_pdf_is_indexable(base_url):
-    status, headers, _ = fetch(base_url + seo.SPEC_PDF_PATH)
+    status, headers, _ = fetch(base_url + seo.HANDBOOK_PDF_PATH)
     assert status == 200
     assert headers["Content-Type"] == "application/pdf"
     assert headers["X-Robots-Tag"] == "index, follow"

@@ -7,7 +7,7 @@
 **A high-assurance, statically checked imperative programming language designed on the principle of *"Safety by Removal"* — version 0.2.0.**
 
 [![CI Matrix](https://github.com/ronitmexson2924/C--/actions/workflows/ci.yml/badge.svg)](https://github.com/ronitmexson2924/C--/actions)
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Cloudflare-success.svg)](https://cmm-lang.ronitmexson9.workers.dev)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Cloudflare-success.svg)](https://cmm.ronitmesxon.xyz)
 [![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Zero Runtime Dependencies](https://img.shields.io/badge/dependencies-0%20external-brightgreen.svg)](#prerequisites)
@@ -74,7 +74,7 @@ C-- includes a zero-dependency web playground and interactive compiler explorer 
 
 ### Live Online Playground
 Try C-- directly in your browser without local installation:  
-🌐 **[Open Live Web Studio (Hosted on Cloudflare)](https://cmm-lang.ronitmexson9.workers.dev)**
+🌐 **[Open Live Web Studio (Hosted on Cloudflare)](https://cmm.ronitmesxon.xyz)**
 
 The hosted site is static: the C-- compiler runs in your browser through Pyodide (Python compiled to WebAssembly), so programs never leave your machine. The first run takes a few seconds while the compiler loads.
 
@@ -89,7 +89,7 @@ Optional environment variables for deployments:
 | Variable | Purpose |
 |:---|:---|
 | `PORT` | Port to listen on (Railway/Render set this automatically). |
-| `SITE_URL` | Public origin used in canonical URLs, Open Graph tags, JSON-LD, and the sitemap (default: `https://cmm-lang.ronitmexson9.workers.dev`). |
+| `SITE_URL` | Public origin used in canonical URLs, Open Graph tags, JSON-LD, and the sitemap (default: `https://cmm.ronitmesxon.xyz`). |
 | `GOOGLE_SITE_VERIFICATION` | Google Search Console verification token, emitted as a `<meta>` tag. |
 | `GOOGLE_SITE_VERIFICATION_FILE` | Alternative: the `googleXXXX.html` file name to serve for HTML-file verification. |
 | `BING_SITE_VERIFICATION` | Bing Webmaster Tools verification token. |
@@ -103,8 +103,8 @@ It is served from two places:
 
 | Where | Address | How it updates |
 |:---|:---|:---|
-| Cloudflare Worker `cmm-lang` (main) | <https://cmm-lang.ronitmexson9.workers.dev> | **Automatically.** Workers Builds runs `python3 scripts/build_static.py` then `npx wrangler deploy` on every push to `main`. Pushes to other branches get a preview build. |
-| Cloudflare Pages `cmm-lang` (copy) | <https://cmm-lang.pages.dev> | By hand, with the command below. Its canonical URLs point to the Worker address. |
+| Cloudflare Worker `cmm-lang` (main) | <https://cmm.ronitmesxon.xyz> (also <https://cmm-lang.ronitmexson9.workers.dev>) | **Automatically.** Workers Builds runs `python3 scripts/build_static.py` then `npx wrangler deploy` on every push to `main`. Pushes to other branches get a preview build. |
+| Cloudflare Pages `cmm-lang` (copy) | <https://cmm-lang.pages.dev> | By hand, with the command below. Its canonical URLs point to the main address. |
 
 To deploy by hand (both places):
 
@@ -114,7 +114,11 @@ npx wrangler deploy
 npx wrangler pages deploy dist --project-name cmm-lang --branch main
 ```
 
-`SITE_URL` sets the address used in canonical URLs and the sitemap; it defaults to the Worker address.
+`SITE_URL` sets the address used in canonical URLs and the sitemap; it defaults to `https://cmm.ronitmesxon.xyz`. The custom domain is declared in `wrangler.jsonc`, so `wrangler deploy` keeps it attached.
+
+The Handbook lives in `web/handbook/*.md` and is served at `/handbook`. Its PDF is committed, because Cloudflare's build has no browser to print it: after editing a chapter, run `python3 scripts/build_handbook_pdf.py` (needs Node 22+ and Google Chrome) and commit `document/`. A test fails if the PDF is out of date.
+
+For search engines and AI assistants the build also writes `robots.txt` (AI crawlers allowed), `sitemap.xml`, `llms.txt` and `llms-full.txt` (plain-text summaries for language models), `humans.txt`, and an IndexNow key file.
 
 ### Key Capabilities of the Web Studio
 - **Server-Rendered Pages:** `/` (overview), `/playground`, `/architecture`, `/pipeline`, `/reference`, and `/about` each have their own URL, metadata, and structured data, and work without JavaScript. In the browser they switch instantly via the History API, with back/forward support. Old `/#section` links redirect automatically.
@@ -126,7 +130,7 @@ npx wrangler pages deploy dist --project-name cmm-lang --branch main
 - **Command Palette & Shortcuts:** `Ctrl/⌘+K` opens a searchable palette of actions, sections, and examples; `?` lists all keyboard shortcuts.
 - **Drafts & Sharing:** The editor auto-saves to local storage; copy a shareable link that encodes the program, or download it as a `.cmm` file.
 - **Preset Library:** 7 preloaded examples covering recursion, lists, stacks/queues, value semantics, switch-case, C99 transpilation, and typo diagnostics.
-- **Academic PDF Report:** Download or view the comprehensive academic report right from the top header bar.
+- **Handbook:** Read the language handbook at `/handbook`, or download it as a PDF from the header.
 
 ---
 

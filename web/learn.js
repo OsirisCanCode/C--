@@ -61,7 +61,12 @@ function setFill(el, ratio) {
 
 document.addEventListener("DOMContentLoaded", () => {
     const view = document.getElementById("view-learn");
-    if (!view) return;
+    if (!view) {
+        // Handbook and Get started pages: runnable examples and copyable commands only
+        const page = document.querySelector(".tab-view.active");
+        if (page) initDocPage(page);
+        return;
+    }
     requestAnimationFrame(() => { if (typeof positionNavIndicator === "function") positionNavIndicator(false); });
     if (view.classList.contains("lesson-view")) initLesson(view);
     else initHub(view);
@@ -169,6 +174,19 @@ function initLesson(view) {
 }
 
 /* --- Runnable examples ----------------------------------------------------- */
+function initDocPage(view) {
+    if (view.querySelector(".lx-code[data-example]")) {
+        initExamples(view);
+        // Start the in-browser compiler early so the first Run is quick
+        const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1200));
+        idle(() => { if (window.cmmApi && window.cmmApi.warm) window.cmmApi.warm(); });
+    }
+    view.querySelectorAll('[data-action="copy-shell"]').forEach(btn => {
+        const code = btn.closest(".lx-code").querySelector("pre code").textContent;
+        btn.addEventListener("click", () => copyText(code.trim(), "Commands copied"));
+    });
+}
+
 function initExamples(view) {
     view.querySelectorAll(".lx-code[data-example]").forEach(fig => {
         const source = fig.querySelector(".lx-source").value;

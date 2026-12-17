@@ -157,12 +157,19 @@ def main() -> None:
     write("robots.txt", seo.robots_txt())
     write("sitemap.xml", seo.sitemap_xml(REPO))
     write("site.webmanifest", seo.web_manifest())
+    write("llms.txt", seo.llms_txt())
+    write("llms-full.txt", seo.llms_full_txt())
+    write("humans.txt", seo.humans_txt())
+    write(f"{seo.INDEXNOW_KEY}.txt", seo.INDEXNOW_KEY)
     write("api/presets.json", json.dumps(SAMPLE_PRESETS))
 
     # Headers: the server's security policy, plus WebAssembly and a worker for the compiler
-    scripts = " ".join(["'self'", "'wasm-unsafe-eval'"] + list(next(iter(script_hashes))))
+    # Cloudflare Web Analytics is switched on for the site's domain, so Cloudflare
+    # injects its beacon script; allow exactly that script and its report endpoint.
+    beacon = "https://static.cloudflareinsights.com"
+    scripts = " ".join(["'self'", "'wasm-unsafe-eval'"] + list(next(iter(script_hashes))) + [beacon])
     csp = (f"default-src 'self'; script-src {scripts}; worker-src 'self'; style-src 'self'; "
-           "img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; "
+           "img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; "
            "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
     write("_headers", "\n".join([
         "/*",
