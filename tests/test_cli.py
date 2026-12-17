@@ -18,6 +18,7 @@ def run_cmm(*args: str, env: dict[str, str] | None = None) -> subprocess.Complet
         cmd,
         capture_output=True,
         text=True,
+        encoding="utf-8",  # the CLI always writes UTF-8; Windows would otherwise decode with its ANSI code page
         env=run_env,
     )
 

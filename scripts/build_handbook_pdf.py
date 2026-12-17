@@ -31,7 +31,8 @@ def source_hash() -> str:
     import hashlib
     h = hashlib.sha256()
     for path in sorted((WEB / "handbook").glob("*.md")):
-        h.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
+        text = path.read_bytes().replace(b"\r\n", b"\n")  # Windows checkouts may use CRLF
+        h.update(path.name.encode() + b"\0" + text + b"\0")
     return h.hexdigest()
 
 PRINT_CSS = """
