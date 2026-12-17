@@ -1,0 +1,9 @@
+# Files kept out of the published .vsix
+ROADMAP.md
+*.vsix
+.vscode/**
+node_modules/**
+icons/logo.png
+**/__pycache__/**
+**/.DS_Store
+.gitignore

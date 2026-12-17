@@ -1,9 +1,27 @@
 {
   "name": "cmm-lang",
   "displayName": "C-- Language & File Icons",
-  "description": "Rich language support, syntax highlighting, and custom 3D file icons for C-- (.cmm)",
+  "description": "Syntax highlighting, editor support and a 3D file icon for C-- (.cmm), the memory-safe C-like teaching language.",
   "version": "0.1.0",
-  "publisher": "ronitmexson",
+  "publisher": "PUBLISHER-ID-PLACEHOLDER",
+  "author": {
+    "name": "Ronit Mexson"
+  },
+  "contributors": [
+    "Mit Kumar Raju Panchal",
+    "Garv Gupta"
+  ],
+  "license": "MIT",
+  "pricing": "Free",
+  "homepage": "https://cmm.ronitmesxon.xyz",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ronitmexson2924/C--.git",
+    "directory": "extensions/cmm-lang"
+  },
+  "bugs": {
+    "url": "https://github.com/ronitmexson2924/C--/issues"
+  },
   "engines": {
     "vscode": "^1.70.0"
   },
@@ -11,12 +29,30 @@
     "Programming Languages",
     "Themes"
   ],
-  "icon": "icons/logo.png",
+  "keywords": [
+    "c--",
+    "cmm",
+    "c minus minus",
+    "teaching language",
+    "memory safe",
+    "syntax highlighting",
+    "education"
+  ],
+  "icon": "icons/marketplace-icon.png",
+  "galleryBanner": {
+    "color": "#0b1a33",
+    "theme": "dark"
+  },
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:cmm",
     "workspaceContains:**/*.cmm"
   ],
+  "scripts": {
+    "package": "npx --yes @vscode/vsce package",
+    "publish:vsce": "npx --yes @vscode/vsce publish",
+    "publish:ovsx": "npx --yes ovsx publish"
+  },
   "contributes": {
     "languages": [
       {
@@ -48,6 +84,23 @@
         "label": "C-- File Icons",
         "path": "./icons/cmm-icon-theme.json"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "cmm.applyIcons",
+        "title": "Apply C-- Logo to .cmm Files in Finder (macOS)",
+        "category": "C--"
+      }
+    ],
+    "configuration": {
+      "title": "C--",
+      "properties": {
+        "cmm.macos.stampFinderIcons": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "macOS only: when a `.cmm` file is created or saved, also set the C-- logo as its Finder icon. Needs `python3` with PyObjC (`python3 -m pip install pyobjc-framework-Cocoa`). Off by default because it changes file metadata outside the editor."
+        }
+      }
+    }
   }
 }
