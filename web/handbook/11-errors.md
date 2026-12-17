@@ -92,4 +92,4 @@ fn main() {
 
 When you see an error, fix only the **first** one, then run again. Later errors are often caused by the first one and disappear once it is fixed.
 
-> Each message has a code, like `E001` or `R002`. You can look up any code in the [error reference](https://github.com/ronitmexson2924/C--/blob/main/docs/errors.md) on GitHub.
+> Each message has a code, like `E001` or `R002`. You can look up any code in the [error reference](https://github.com/OsirisCanCode/C--/blob/main/docs/errors.md) on GitHub.

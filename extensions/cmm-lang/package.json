@@ -2,7 +2,7 @@
   "name": "cmm-lang",
   "displayName": "C-- Language & File Icons",
   "description": "Syntax highlighting, editor support and a 3D file icon for C-- (.cmm), the memory-safe C-like teaching language.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "PUBLISHER-ID-PLACEHOLDER",
   "author": {
     "name": "Ronit Mexson"
@@ -16,18 +16,19 @@
   "homepage": "https://cmm.ronitmesxon.xyz",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ronitmexson2924/C--.git",
+    "url": "https://github.com/OsirisCanCode/C--.git",
     "directory": "extensions/cmm-lang"
   },
   "bugs": {
-    "url": "https://github.com/ronitmexson2924/C--/issues"
+    "url": "https://github.com/OsirisCanCode/C--/issues"
   },
   "engines": {
     "vscode": "^1.70.0"
   },
   "categories": [
     "Programming Languages",
-    "Themes"
+    "Themes",
+    "Snippets"
   ],
   "keywords": [
     "c--",
@@ -36,7 +37,8 @@
     "teaching language",
     "memory safe",
     "syntax highlighting",
-    "education"
+    "education",
+    "snippets"
   ],
   "icon": "icons/marketplace-icon.png",
   "galleryBanner": {
@@ -101,6 +103,12 @@
           "markdownDescription": "macOS only: when a `.cmm` file is created or saved, also set the C-- logo as its Finder icon. Needs `python3` with PyObjC (`python3 -m pip install pyobjc-framework-Cocoa`). Off by default because it changes file metadata outside the editor."
         }
       }
-    }
+    },
+    "snippets": [
+      {
+        "language": "cmm",
+        "path": "./snippets/cmm.json"
+      }
+    ]
   }
 }

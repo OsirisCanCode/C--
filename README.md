@@ -6,7 +6,7 @@
 
 **A high-assurance, statically checked imperative programming language designed on the principle of *"Safety by Removal"* — version 0.2.0.**
 
-[![CI Matrix](https://github.com/ronitmexson2924/C--/actions/workflows/ci.yml/badge.svg)](https://github.com/ronitmexson2924/C--/actions)
+[![CI Matrix](https://github.com/OsirisCanCode/C--/actions/workflows/ci.yml/badge.svg)](https://github.com/OsirisCanCode/C--/actions)
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-Cloudflare-success.svg)](https://cmm.ronitmesxon.xyz)
 [![Python Version](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -162,7 +162,7 @@ Installing C-- into a dedicated virtual environment ensures a clean environment 
 #### macOS / Linux
 ```bash
 # 1. Clone the repository
-git clone https://github.com/ronitmexson2924/C--.git
+git clone https://github.com/OsirisCanCode/C--.git
 cd C--
 
 # 2. Create and activate a virtual environment
@@ -176,7 +176,7 @@ pip install -e .
 #### Windows (PowerShell)
 ```powershell
 # 1. Clone the repository
-git clone https://github.com/ronitmexson2924/C--.git
+git clone https://github.com/OsirisCanCode/C--.git
 cd C--
 
 # 2. Create and activate a virtual environment
@@ -190,7 +190,7 @@ pip install -e .
 #### Windows (Command Prompt `cmd.exe`)
 ```cmd
 REM 1. Clone the repository
-git clone https://github.com/ronitmexson2924/C--.git
+git clone https://github.com/OsirisCanCode/C--.git
 cd C--
 
 REM 2. Create and activate a virtual environment

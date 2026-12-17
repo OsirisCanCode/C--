@@ -11,7 +11,7 @@ The quickest way to run C-- is the [playground](/playground). Type a program, pr
 You need Python 3.10 or newer. Download C-- and install the `cmm` command:
 
 ```sh
-git clone https://github.com/ronitmexson2924/C--.git
+git clone https://github.com/OsirisCanCode/C--.git
 cd C--
 python3 -m pip install -e .
 ```

@@ -14,7 +14,7 @@ You do not need to install anything to start. The whole C-- compiler runs inside
 C-- needs [Python](https://www.python.org/downloads/) 3.10 or newer and has no other dependencies. Download C-- and install the `cmm` command:
 
 ```sh
-git clone https://github.com/ronitmexson2924/C--.git
+git clone https://github.com/OsirisCanCode/C--.git
 cd C--
 python3 -m pip install -e .
 ```

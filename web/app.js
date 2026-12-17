@@ -1849,7 +1849,7 @@ function buildCommands() {
     });
     commands.push(
         { group: "Links", label: "Open the Handbook (PDF)", run: () => window.open("/document/C-Minus-Minus-Handbook.pdf", "_blank", "noopener") },
-        { group: "Links", label: "Open GitHub repository", run: () => window.open("https://github.com/ronitmexson2924/C--", "_blank", "noopener") }
+        { group: "Links", label: "Open GitHub repository", run: () => window.open("https://github.com/OsirisCanCode/C--", "_blank", "noopener") }
     );
     return commands;
 }

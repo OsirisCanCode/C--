@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- 24 snippets: program skeleton, `main`, functions, `let`/`mut`/`const`, `if`/`else`, `while`, `do`-`while`, `for`, `for`-`in`, `switch`/`case`, `struct`, `print`, reading an int from input, `list`/`array`/`map`/`set`, and block comments. Each one expands to code that passes `cmm check`.
+
 ## 0.1.0
 
 First packaged release.

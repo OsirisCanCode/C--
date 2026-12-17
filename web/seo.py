@@ -30,7 +30,7 @@ DEFAULT_SITE_URL = "https://cmm.ronitmesxon.xyz"
 SITE_URL = os.environ.get("SITE_URL", DEFAULT_SITE_URL).rstrip("/")
 
 SITE_NAME = "C-- (C Minus Minus)"
-REPO_URL = "https://github.com/ronitmexson2924/C--"
+REPO_URL = "https://github.com/OsirisCanCode/C--"
 HANDBOOK_PDF_PATH = "/document/C-Minus-Minus-Handbook.pdf"
 OG_IMAGE_PATH = "/assets/og-image.png"
 OG_IMAGE_SIZE = (1200, 630)
@@ -43,7 +43,7 @@ AUTHORS = ["Ronit Mexson", "Mit Kumar Raju Panchal", "Garv Gupta"]
 # structured data so search engines and AI answers can say who made C--.
 MAKER_NAME = "Ronit Mexson"
 MAKER_URL = "https://ronitmesxon.xyz"
-MAKER_GITHUB = "https://github.com/ronitmexson2924"
+MAKER_GITHUB = "https://github.com/OsirisCanCode"
 MAKER_ROLE = "Co-creator and maintainer of the C-- (C Minus Minus) programming language, its compiler, website and course"
 
 # IndexNow (Bing, Yandex, Seznam, Naver): the key is public by design; the
