@@ -666,4 +666,4 @@ def test_c_backend_supports_v02_features() -> None:
 
     src_switch = "module test; fn main() { switch (1) { case 1: { print(1); } } }"
     c_code = generate_c(parse_src(src_switch), "test.cmm", src_switch.splitlines())
-    assert "if (_t1 == 1LL)" in c_code
+    assert "if (_t1 == INT64_C(1))" in c_code

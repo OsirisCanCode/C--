@@ -8,6 +8,7 @@ generated C must compile without a single warning under
 
 from pathlib import Path
 import shutil
+import re
 import subprocess
 import sys
 
@@ -133,8 +134,27 @@ def test_let_variables_declared_const() -> None:
         ),
     )
     c_code = generate_c(ast, "test.cmm", ["module main;", "fn main() {", "    let a = 10;", "    mut b = 20;", "}"])
-    assert "const int64_t _v_1_a = 10LL;" in c_code
-    assert "int64_t _v_2_b = 20LL;" in c_code
+    assert "const int64_t _v_1_a = INT64_C(10);" in c_code
+    assert "int64_t _v_2_b = INT64_C(20);" in c_code
+
+
+def test_int_literals_have_int64_type_on_every_platform():
+    """A bare 123LL is long long, but int64_t (and PRId64) is long on
+    64-bit Linux, so GCC -Werror=format rejected printf of a literal."""
+    c_code = _gen("module m;\nfn main() {\n    print(9223372036854775807);\n    print(-5);\n}\n")
+    assert 'printf("%" PRId64 "\\n", INT64_C(9223372036854775807));' in c_code
+
+
+def test_operand_that_changes_a_list_runs_before_a_later_read():
+    """t.pop() + t.len(): C may evaluate cmm_add's arguments in any order
+    (GCC reads t.len() first), so the pop must run in its own statement."""
+    c_code = _gen(
+        "module m;\nfn main() {\n    mut t = list<int>();\n    t.push(1); t.push(2);\n"
+        "    t.push(t.pop() + t.len());\n    print(t);\n}\n"
+    )
+    pop = re.search(r"int64_t (_t\d+) = cmm_seq_pop\(", c_code)
+    assert pop, c_code
+    assert re.search(rf"cmm_add\({pop.group(1)}, _v_\d+_t->len,", c_code), c_code
 
 
 def _gen(source: str) -> str:

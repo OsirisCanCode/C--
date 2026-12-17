@@ -622,8 +622,8 @@ def test_c_backend_supports_break_continue_and_constants() -> None:
     lines = C_BACKEND_PROGRAM.splitlines(keepends=True)
     c_code = generate_c(parse_src(C_BACKEND_PROGRAM), "cback.cmm", lines)
     assert "break;" in c_code and "continue;" in c_code
-    assert "static const int64_t _c_LIMIT = 5LL;" in c_code
-    assert "static const int64_t _c_HALF = 2LL;" in c_code
+    assert "static const int64_t _c_LIMIT = INT64_C(5);" in c_code
+    assert "static const int64_t _c_HALF = INT64_C(2);" in c_code
     assert "static const double _c_RATE = 0.5;" in c_code
 
 
