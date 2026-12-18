@@ -61,7 +61,20 @@ cc -std=c99 -O2 hello.c -o hello -lm
 
 ## Editor support
 
-The repository includes a Visual Studio Code extension with syntax highlighting and file icons for `.cmm` files, in `extensions/cmm-lang`. Copy that folder into your VS Code extensions folder (`~/.vscode/extensions` on macOS and Linux, `%USERPROFILE%\.vscode\extensions` on Windows) and restart VS Code.
+Install **C-- Language & File Icons** from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=ronitmexson.cmm-lang). In VS Code, open the Extensions view (`Cmd+Shift+X` on macOS, `Ctrl+Shift+X` on Windows and Linux), search for **C--** and click **Install**. Or run this in a terminal:
+
+```sh
+code --install-extension ronitmexson.cmm-lang
+```
+
+The extension gives `.cmm` files:
+
+- syntax highlighting and the C-- file icon;
+- snippets: type `fn`, `for` or `switch` and press `Tab`;
+- **Run**, **Check** and **Transpile to C** commands (with a ▶ button in the editor), which use the `cmm` command you installed above;
+- errors in the Problems panel, so you can click one to jump to its line.
+
+If you copied `extensions/cmm-lang` into your extensions folder by hand before, delete that copy so VS Code does not load the extension twice.
 
 ## Where to go next
 
