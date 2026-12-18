@@ -667,3 +667,11 @@ def test_c_backend_supports_v02_features() -> None:
     src_switch = "module test; fn main() { switch (1) { case 1: { print(1); } } }"
     c_code = generate_c(parse_src(src_switch), "test.cmm", src_switch.splitlines())
     assert "if (_t1 == INT64_C(1))" in c_code
+
+
+def test_interpreter_thread_stack_size_is_accepted_on_windows():
+    """CPython on Windows rejects thread stacks of 256 MiB or more, silently leaving
+    the 1 MB default, which deep recursion overflows on Python 3.10."""
+    from cmm.interpreter import THREAD_STACK_BYTES
+    assert 32 * 1024 <= THREAD_STACK_BYTES < 0x10000000
+    assert THREAD_STACK_BYTES % 4096 == 0  # macOS needs a multiple of the page size
