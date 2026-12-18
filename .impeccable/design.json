@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-12T16:06:29.178181+00:00",
+  "generatedAt": "2026-12-17T20:47:11.702413+00:00",
   "title": "Design System: C--",
   "extensions": {
     "colorMeta": {
@@ -533,6 +533,10 @@
       "code": {
         "displayName": "Code",
         "purpose": "Editor, code figures, test data, diagnostics; ligatures off."
+      },
+      "hero": {
+        "displayName": "Hero",
+        "purpose": "Home headline only; balanced wrap, may carry the display-scale strike."
       }
     },
     "shadows": [
@@ -587,6 +591,21 @@
         "name": "reduced-motion",
         "value": "prefers-reduced-motion: reduce disables all animation and transition",
         "purpose": "Accessibility floor."
+      },
+      {
+        "name": "strike-draw",
+        "value": "background-size 0 to 100%, .6s cubic-bezier(.16,1,.3,1) .2s",
+        "purpose": "The strike drawing through removed C tokens in the active removal panel, once."
+      },
+      {
+        "name": "strike-draw-xl",
+        "value": "background-size 0 to 100% (.075em), .8s cubic-bezier(.16,1,.3,1) .35s",
+        "purpose": "The headline strike through 'crash bugs'."
+      },
+      {
+        "name": "row-arrow",
+        "value": "transform translateX(3px) .18s var(--ease)",
+        "purpose": "Arrow icon nudge on link-row hover."
       }
     ],
     "breakpoints": [
@@ -603,8 +622,20 @@
         "value": "1100px"
       },
       {
+        "name": "menu",
+        "value": "960px"
+      },
+      {
         "name": "tablet",
         "value": "860px"
+      },
+      {
+        "name": "home-phone",
+        "value": "640px"
+      },
+      {
+        "name": "table-stack",
+        "value": "560px"
       },
       {
         "name": "phone",
@@ -649,7 +680,7 @@
       "name": "Header Nav",
       "kind": "nav",
       "refersTo": "nav-tab",
-      "description": "Centred header tabs with a 2px ink underline on the active tab.",
+      "description": "Four primary tabs (Learn, Handbook, Examples, Playground) with a sliding 2px ink indicator; secondary pages live in the menu and footer.",
       "html": "<nav class=\"ds-nav\"><a href=\"#\">Playground</a><a href=\"#\">Reference</a><a href=\"#\" class=\"is-active\">Learn</a><a href=\"#\">About</a></nav>",
       "css": ".ds-nav{display:flex;gap:2px;height:52px;border-bottom:1px solid var(--line,#1e1e23)}.ds-nav a{position:relative;display:inline-flex;align-items:center;padding:0 12px;color:var(--text-3,#8b8b95);font-family: var(--ui, Inter, sans-serif);font-size:13px;font-weight:500;text-decoration:none;transition:color .14s ease}.ds-nav a:hover{color:var(--text-2,#a8a8b2)}.ds-nav a.is-active{color:var(--text,#f4f4f5)}.ds-nav a.is-active::after{content:\"\";position:absolute;left:12px;right:12px;bottom:-1px;height:2px;border-radius:2px 2px 0 0;background:var(--text,#f4f4f5)}.ds-nav a:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:-8px}"
     },
@@ -690,17 +721,59 @@
       "description": "'You stopped here' banner on the course hub.",
       "html": "<div class=\"ds-res\"><span class=\"ds-flag\"><svg width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22V4M4 4h12l-2 4 2 4H4\"/></svg></span><div><span class=\"ds-res-l\">You stopped here</span><a href=\"#\" class=\"ds-res-a\">Loops: while and for</a></div><button class=\"ds-res-b\">Resume</button></div>",
       "css": ".ds-res{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;padding:14px 14px 14px 18px;border:1px solid color-mix(in srgb,var(--accent,#7c9cff) 45%,var(--line-2,#2a2a31));background:var(--accent-soft,rgba(124,156,255,.14));border-radius:10px;font-family:var(--ui,Inter,sans-serif)}.ds-flag{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border-radius:50%;background:var(--accent,#7c9cff);color:var(--btn-fg,#09090b)}.ds-res-l{display:block;font-size:12px;color:var(--text-2,#a8a8b2)}.ds-res-a{font-size:15px;font-weight:600;color:var(--text,#f4f4f5);text-decoration:none}.ds-res-a:hover{text-decoration:underline;text-underline-offset:3px}.ds-res-b{height:30px;padding:0 12px;font:600 12.5px var(--ui,Inter,sans-serif);background:var(--btn-bg,#f4f4f5);color:var(--btn-fg,#09090b);border:0;border-radius:6px;cursor:pointer}.ds-res-b:hover{background:var(--btn-hover,#fff)}.ds-res-b:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:2px}"
+    },
+    {
+      "name": "Header Get Started",
+      "kind": "button",
+      "refersTo": "button-header-cta",
+      "description": "The one filled control in the header; inverted ink.",
+      "html": "<a class=\"ds-cta\" href=\"#\">Get started</a>",
+      "css": ".ds-cta{display:inline-flex;align-items:center;height:30px;padding:0 14px;border-radius:6px;background:var(--btn-bg,#f4f4f5);color:var(--btn-fg,#09090b);font:600 12.5px Inter,system-ui,sans-serif;text-decoration:none;box-shadow:0 1px 2px rgba(0,0,0,.5);transition:background-color .14s ease,transform .14s ease}.ds-cta:hover{background:var(--btn-hover,#fff)}.ds-cta:active{transform:translateY(1px)}.ds-cta:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:2px}"
+    },
+    {
+      "name": "Strike",
+      "kind": "custom",
+      "refersTo": "strike",
+      "description": "A 2px red rule drawn once through a removed C token; still means fault.",
+      "html": "<pre class=\"ds-well\"><code>int *user = <s class=\"ds-strike\">NULL</s>;</code></pre>",
+      "css": ".ds-well{margin:0;padding:14px 16px;background:var(--code,#0b0b0e);border:1px solid var(--line,#1e1e23);border-radius:10px;font:13.5px/22px 'JetBrains Mono',ui-monospace,monospace;color:var(--text,#f4f4f5);font-variant-ligatures:none}.ds-strike{text-decoration:none;color:var(--text-3,#8b8b95);background:linear-gradient(var(--err,#f87171),var(--err,#f87171)) no-repeat 0 56%/100% 2px;animation:ds-strike .6s cubic-bezier(.16,1,.3,1) .2s both}@keyframes ds-strike{from{background-size:0 2px}}@media (prefers-reduced-motion:reduce){.ds-strike{animation:none}}"
+    },
+    {
+      "name": "Tag Pill",
+      "kind": "chip",
+      "refersTo": "tag-pill",
+      "description": "Example and removal tags; hairline pill, no fill.",
+      "html": "<span class=\"ds-tag\"><svg width=\"11\" height=\"11\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg>No null</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 8px;font:12.5px Inter,system-ui,sans-serif;color:var(--text-2,#a8a8b2);border:1px solid var(--line-2,#2a2a31);border-radius:999px}.ds-tag svg{color:var(--err,#f87171)}"
+    },
+    {
+      "name": "Link Row",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Handbook contents and home offer rows between hairlines with a sliding arrow icon.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-row-num\">01</span><span><span class=\"ds-row-title\">Your first program</span><span class=\"ds-row-sum\">Write, compile and run hello world.</span></span><svg class=\"ds-row-go\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-row{display:grid;grid-template-columns:56px minmax(0,1fr) 24px;gap:16px;align-items:center;padding:18px 4px;border-top:1px solid var(--line,#1e1e23);border-bottom:1px solid var(--line,#1e1e23);text-decoration:none}.ds-row-num{font:600 15px 'JetBrains Mono',monospace;color:var(--text-4,#80808a);font-variant-numeric:tabular-nums}.ds-row-title{display:block;font:600 17px Inter,system-ui,sans-serif;letter-spacing:-.01em;color:var(--text,#f4f4f5)}.ds-row-sum{display:block;margin-top:3px;font:14px/1.5 Inter,system-ui,sans-serif;color:var(--text-3,#8b8b95)}.ds-row-go{color:var(--text-4,#80808a);transition:transform .18s cubic-bezier(.2,.7,.2,1),color .18s ease}.ds-row:hover .ds-row-title{color:var(--accent-strong,#9fb5ff)}.ds-row:hover .ds-row-go{transform:translateX(3px);color:var(--text,#f4f4f5)}.ds-row:focus-visible{outline:2px solid var(--accent,#7c9cff);outline-offset:2px}"
+    },
+    {
+      "name": "Site Footer",
+      "kind": "nav",
+      "refersTo": "site-footer",
+      "description": "Product footer that ends every content page.",
+      "html": "<footer class=\"ds-sf\"><div class=\"ds-sf-col\"><h2>Docs</h2><a href=\"#\">Handbook</a><a href=\"#\">Reference</a></div><div class=\"ds-sf-base\"><span>MIT license</span><span>Version 0.2.0</span></div></footer>",
+      "css": ".ds-sf{padding:32px 32px 0;background:var(--surface,#0f0f12);border-top:1px solid var(--line,#1e1e23);font-family:Inter,system-ui,sans-serif}.ds-sf-col{display:flex;flex-direction:column;gap:9px;padding-bottom:28px}.ds-sf-col h2{margin:0 0 3px;font-size:12.5px;font-weight:600;color:var(--text,#f4f4f5)}.ds-sf-col a{font-size:13px;color:var(--text-3,#8b8b95);text-decoration:none;transition:color .14s ease}.ds-sf-col a:hover{color:var(--text,#f4f4f5)}.ds-sf-base{display:flex;justify-content:space-between;padding:16px 0 20px;border-top:1px solid var(--line,#1e1e23);font-size:12px;color:var(--text-3,#8b8b95)}"
     }
   ],
   "narrative": {
     "northStar": "The Compiler's Workbench",
-    "overview": "C-- looks like a well-kept instrument: a near-black zinc ground, hairline rules instead of boxes, one cool blue signal, and code shown exactly as it is typed. Nothing decorates. Every visible mark is either structure (a 1px rule, a tonal step from ground to surface to raised) or information (a diagnostic, a verdict, a progress fill). The density is that of a developer tool: 13px UI text, 30px controls, tight 4px steps. Long-form reading opens up to a 16px column with generous line height.\n\nThe course is the workbench's sharpest expression, a judge bench. A calm reading column sits beside an editor and a grader. The grader shows input, expected output and the learner's output side by side, then gives a single large verdict word. Colour there is never mood. Green, red and amber mean accepted, wrong and did-not-compile, and they appear nowhere else as ornament.\n\nDark is the default theme; a full light theme mirrors every token through `html[data-theme]`. Both are first-class.",
+    "overview": "C-- looks like a well-kept instrument: a near-black zinc ground, hairline rules instead of boxes, one cool blue signal, and code shown exactly as it is typed. Nothing decorates. Every visible mark is either structure (a 1px rule, a tonal step from ground to surface to raised) or information (a diagnostic, a verdict, a progress fill). The density is that of a developer tool: 13px UI text, 30px controls, tight 4px steps. Long-form reading opens up to a 16px column with generous line height.\n\nThe course is the workbench's sharpest expression, a judge bench. A calm reading column sits beside an editor and a grader. The grader shows input, expected output and the learner's output side by side, then gives a single large verdict word. Colour there is never mood. Green, red and amber mean accepted, wrong and did-not-compile, and they appear nowhere else as ornament.\n\nThe site around the workbench reads as a product, not a document set. A slim header carries four destinations and one inverted Get started button; everything secondary lives in the menu and in a product footer. The home page's one device is the strike: a thin red rule drawn through exactly the C tokens the language removes. It is the only red that is not a verdict, and it still means fault.\n\nDark is the default theme; a full light theme mirrors every token through `html[data-theme]`. Both are first-class. The printed Handbook uses the light theme.",
     "keyCharacteristics": [
       "Zinc tonal layering (ground, surface, raised, hover) with hairline borders; almost no shadow.",
       "One accent, signal blue, for focus, callouts, progress and links.",
       "Semantic colours (ok, err, warn) carry meaning only: verdicts, diagnostics, hints.",
       "Inter for UI and reading; JetBrains Mono only for code, test data and diagnostics, never with ligatures.",
-      "Tabular numerals wherever numbers are compared: counts, line numbers, verdict tables."
+      "Tabular numerals wherever numbers are compared: counts, line numbers, verdict tables.",
+      "The strike: a 2px red rule through removed C tokens, drawn once, never decorative.",
+      "Drawn SVG icons at 11 to 16px in currentColor; no text arrows or glyph icons."
     ],
     "rules": [
       {
@@ -711,6 +784,11 @@
       {
         "name": "The One Signal Rule",
         "body": "Signal blue is the only accent. It marks attention (focus, callouts, progress, links), never large fills; the biggest blue areas on any screen are a 4px progress bar and a 34px flag disc.",
+        "section": "colors"
+      },
+      {
+        "name": "The Strike Rule",
+        "body": "The strike is a 2px `verdict-err` rule (`.075em` at display scale, through \"crash bugs\" in the home headline) laid as a background gradient at 56 to 58% height through the exact C tokens that C-- removes, with the struck text dimmed to muted ink. It draws once, left to right, with an ease-out (`cubic-bezier(.16,1,.3,1)`, .6s, .8s for the headline). Strike only real removed syntax or the faults it causes; never strike for emphasis, pricing or humour.",
         "section": "colors"
       },
       {
@@ -725,7 +803,12 @@
       },
       {
         "name": "The Mono-Means-Machine Rule",
-        "body": "JetBrains Mono is for code, test inputs and outputs, diagnostics, file names and line numbers. Headings, lesson prose and verdict words are Inter.",
+        "body": "JetBrains Mono is for code, test inputs and outputs, diagnostics, file names, line numbers, chapter numbers and the C-- wordmark. Headings, prose, verdict words and every non-code label (roles, avatars, table headers, card labels, tags) are Inter.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Kicker Rule",
+        "body": "No page carries a small label above its heading. A title is preceded at most by a breadcrumb; section context comes from the heading itself.",
         "section": "typography"
       },
       {
@@ -745,21 +828,28 @@
       }
     ],
     "dos": [
-      "Do use the theme tokens for every colour and define any new token in both dark and light blocks.",
-      "Do keep green, red and amber for verdicts, diagnostics and hints only (The Meaning-Only Rule).",
-      "Do set code, test data and diagnostics in JetBrains Mono with ligatures off; set everything read as prose in Inter.",
-      "Do use tabular numerals for counts, line numbers and test tables.",
-      "Do separate regions with 1px hairlines and tonal steps before considering a shadow.",
-      "Do show test input, expected output and the learner's output side by side as mono `pre`, unwrapped and scrollable.",
-      "Do pass dynamic sizes through CSSOM or a class scale, because the server's CSP allows no inline style attributes.",
-      "Do keep the visible version at v0.2.0 until the maintainers bump it."
+      "**Do** use the theme tokens for every colour and define any new token in both dark and light blocks.",
+      "**Do** keep green, red and amber for verdicts, diagnostics and hints only (The Meaning-Only Rule).",
+      "**Do** set code, test data and diagnostics in JetBrains Mono with ligatures off; set everything read as prose in Inter.",
+      "**Do** use tabular numerals for counts, line numbers and test tables.",
+      "**Do** separate regions with 1px hairlines and tonal steps before considering a shadow.",
+      "**Do** show test input, expected output and the learner's output side by side as mono `pre`, unwrapped and scrollable.",
+      "**Do** pass dynamic sizes through CSSOM or a class scale, because the server's CSP allows no inline style attributes.",
+      "**Do** keep the visible version at v0.2.0 until the maintainers bump it.",
+      "**Do** keep the header to four tabs plus Get started; put further pages in the menu and the site footer.",
+      "**Do** end content pages with the site footer and app screens with the slim app footer.",
+      "**Do** draw icons as inline SVG in `currentColor`.",
+      "**Do** set each view's column with `--page-max` / `--page-pad` so header, content and footer align."
     ],
     "donts": [
-      "Don't put kicker or eyebrow labels above headings in the course.",
-      "Don't wrap test input or output; a wrapped line reads as a newline and makes the checker look unfair.",
-      "Don't use signal blue for large fills or a second accent beside it.",
-      "Don't enable ligatures in any code surface.",
-      "Don't add inline `style` attributes to server-rendered markup."
+      "**Don't** put kicker or eyebrow labels above headings on any page.",
+      "**Don't** set non-code labels (roles, avatars, table headers, tags) in mono or uppercase tracking.",
+      "**Don't** use the strike or its red for anything but removed C syntax and the faults it causes.",
+      "**Don't** type arrows (`→`, `->`) or glyphs as icons in UI.",
+      "**Don't** wrap test input or output; a wrapped line reads as a newline and makes the checker look unfair.",
+      "**Don't** use signal blue for large fills or a second accent beside it.",
+      "**Don't** enable ligatures in any code surface.",
+      "**Don't** add inline `style` attributes to server-rendered markup."
     ]
   }
 }

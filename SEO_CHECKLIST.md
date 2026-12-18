@@ -45,7 +45,7 @@ Production scores will differ slightly with network latency and the hosting regi
 
 1. Go to <https://search.google.com/search-console> and click **Add property**.
 2. Choose **URL prefix** and enter the exact site URL, for example
-   `https://cmm-lang.ronitmexson9.workers.dev/`.
+   `https://cmm.ronitmesxon.xyz/`.
 3. Choose **HTML tag** verification. Copy only the `content` value from the tag Google shows,
    for example `abc123...`.
 4. In Railway, add the environment variable `GOOGLE_SITE_VERIFICATION` with that value and redeploy.
@@ -88,8 +88,7 @@ sites point to it.
    pointers" on dev.to, Medium, or Hashnode, linking to the site and the repository.
 4. **Communities.** Share it where people discuss languages, following each community's self-promotion
    rules: r/ProgrammingLanguages, r/Compilers, and a "Show HN" post on Hacker News.
-5. **Academic and personal links.** Ask for the project to be listed on the department or university
-   project showcase, and have each team member link to it from their GitHub profile README, LinkedIn,
+5. **Personal links.** Have each author link to it from their GitHub profile README, LinkedIn,
    and portfolio.
 6. **Language directories.** Add an entry to language indexes such as the Esolang wiki or Rosetta Code
    with a link to the site.

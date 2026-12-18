@@ -13,6 +13,10 @@ function activate(context) {
         if (!filePath || !filePath.endsWith('.cmm')) {
             return;
         }
+        // Opt-in: changing Finder metadata on every save surprises people.
+        if (!vscode.workspace.getConfiguration('cmm').get('macos.stampFinderIcons', false)) {
+            return;
+        }
         if (process.platform === 'darwin' && fs.existsSync(pythonScript)) {
             execFile('python3', [pythonScript, filePath], (err) => {
                 if (err) {
@@ -50,7 +54,11 @@ function activate(context) {
             const folders = vscode.workspace.workspaceFolders;
             if (folders && folders.length > 0) {
                 const root = folders[0].uri.fsPath;
-                if (process.platform === 'darwin' && fs.existsSync(pythonScript)) {
+                if (process.platform !== 'darwin') {
+                    vscode.window.showInformationMessage('C--: Finder icons are macOS only. The .cmm icon inside the editor works everywhere.');
+                    return;
+                }
+                if (fs.existsSync(pythonScript)) {
                     execFile('python3', [pythonScript, root], (err, stdout) => {
                         if (err) {
                             vscode.window.showErrorMessage(`C--: Could not apply icons: ${err.message}`);

@@ -170,10 +170,18 @@ class CmmRequestHandler(http.server.BaseHTTPRequestHandler):
             "/robots.txt": (seo.robots_txt, ".txt"),
             "/sitemap.xml": (lambda: seo.sitemap_xml(REPO_ROOT), ".xml"),
             "/site.webmanifest": (seo.web_manifest, ".webmanifest"),
+            "/llms.txt": (seo.llms_txt, ".txt"),
+            "/llms-full.txt": (seo.llms_full_txt, ".txt"),
+            "/humans.txt": (seo.humans_txt, ".txt"),
         }
         if path in text_routes:
             producer, ext = text_routes[path]
             self._send_bytes(producer().encode("utf-8"), CONTENT_TYPES[ext], CACHE_HTML, send_body=send_body)
+            return
+
+        indexnow = seo.indexnow_key_file(path)
+        if indexnow is not None:
+            self._send_bytes(indexnow.encode("utf-8"), CONTENT_TYPES[".txt"], CACHE_HTML, send_body=send_body)
             return
 
         verification = seo.google_verification_file(path)

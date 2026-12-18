@@ -1,0 +1,208 @@
+{
+  "Program skeleton": {
+    "prefix": "module",
+    "body": [
+      "module ${1:${TM_FILENAME_BASE/[^A-Za-z0-9_]/_/g}};",
+      "",
+      "fn main() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "A new C-- program: module header and fn main()."
+  },
+  "Main function": {
+    "prefix": "main",
+    "body": [
+      "fn main() {",
+      "\t$0",
+      "}"
+    ],
+    "description": "The entry point. Every program needs exactly one."
+  },
+  "Function with return value": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:x}: ${3:int}) -> ${4:int} {",
+      "\t$0",
+      "\treturn ${2:x};",
+      "}"
+    ],
+    "description": "A function that returns a value."
+  },
+  "Function without return value": {
+    "prefix": "fnv",
+    "body": [
+      "fn ${1:name}(${2:x}: ${3:int}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "A function that returns nothing."
+  },
+  "Immutable binding": {
+    "prefix": "let",
+    "body": [
+      "let ${1:name} = ${2:value};"
+    ],
+    "description": "An immutable binding. The type comes from the value."
+  },
+  "Mutable variable": {
+    "prefix": "mut",
+    "body": [
+      "mut ${1:name} = ${2:0};"
+    ],
+    "description": "A variable that can be reassigned."
+  },
+  "Constant": {
+    "prefix": "const",
+    "body": [
+      "const ${1:NAME} = ${2:100};"
+    ],
+    "description": "A top-level constant."
+  },
+  "if statement": {
+    "prefix": "if",
+    "body": [
+      "if (${1:condition}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "if block. Braces are required."
+  },
+  "if / else": {
+    "prefix": "ife",
+    "body": [
+      "if (${1:condition}) {",
+      "\t$2",
+      "} else {",
+      "\t$0",
+      "}"
+    ],
+    "description": "if with an else branch."
+  },
+  "else if": {
+    "prefix": "elif",
+    "body": [
+      "else if (${1:condition}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "An extra else-if branch."
+  },
+  "while loop": {
+    "prefix": "while",
+    "body": [
+      "while (${1:condition}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Repeat while the condition is true."
+  },
+  "do-while loop": {
+    "prefix": "do",
+    "body": [
+      "do {",
+      "\t$0",
+      "} while (${1:condition});"
+    ],
+    "description": "Runs the body at least once."
+  },
+  "for loop": {
+    "prefix": "for",
+    "body": [
+      "for (mut ${1:i} = ${2:0}; ${1:i} < ${3:n}; ${1:i} += 1) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Counting loop. Use += 1, C-- has no ++."
+  },
+  "for-each loop": {
+    "prefix": "forin",
+    "body": [
+      "for (${1:item} in ${2:items}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Loop over an array, list, set, string or map keys."
+  },
+  "switch statement": {
+    "prefix": "switch",
+    "body": [
+      "switch (${1:value}) {",
+      "\tcase ${2:1}: {",
+      "\t\t$3",
+      "\t}",
+      "\tdefault: {",
+      "\t\t$0",
+      "\t}",
+      "}"
+    ],
+    "description": "switch on an int or string. No fall-through and no break."
+  },
+  "case clause": {
+    "prefix": "case",
+    "body": [
+      "case ${1:1}: {",
+      "\t$0",
+      "}"
+    ],
+    "description": "One case of a switch. Several values: case 1, 2: { }"
+  },
+  "struct declaration": {
+    "prefix": "struct",
+    "body": [
+      "struct ${1:Name} {",
+      "\t${2:field}: ${3:int},",
+      "}"
+    ],
+    "description": "A struct type. Fields end with commas."
+  },
+  "print": {
+    "prefix": "print",
+    "body": [
+      "print(${1:value});"
+    ],
+    "description": "Print a value followed by a newline."
+  },
+  "Read an int from input": {
+    "prefix": "readint",
+    "body": [
+      "let ${1:n} = parse_int(input());"
+    ],
+    "description": "Read one line of input and turn it into an int."
+  },
+  "list": {
+    "prefix": "list",
+    "body": [
+      "mut ${1:items} = list<${2:int}>();"
+    ],
+    "description": "An empty growable list."
+  },
+  "array": {
+    "prefix": "array",
+    "body": [
+      "mut ${1:values} = array<${2:int}>(${3:10}, ${4:0});"
+    ],
+    "description": "A fixed-size array filled with a starting value."
+  },
+  "map": {
+    "prefix": "map",
+    "body": [
+      "mut ${1:counts} = map<${2:string}, ${3:int}>();"
+    ],
+    "description": "An empty map."
+  },
+  "set": {
+    "prefix": "set",
+    "body": [
+      "mut ${1:seen} = set<${2:string}>();"
+    ],
+    "description": "An empty set."
+  },
+  "Block comment": {
+    "prefix": "/*",
+    "body": [
+      "/* ${1:comment} */"
+    ],
+    "description": "A block comment."
+  }
+}

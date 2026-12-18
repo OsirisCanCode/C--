@@ -5,8 +5,8 @@
 
 const FALLBACK_PRESETS = {
     "factorial": {
-        "title": "01 — Factorial & Recursion",
-        "description": "Typed function declaration, pure recursion, and call stack safety.",
+        "title": "Factorial with recursion",
+        "description": "A function that calls itself to compute 6! = 720, with typed inputs and a typed result.",
         "code": `module main;
 
 // A recursive function computing factorial.
@@ -26,8 +26,8 @@ fn main() {
 `
     },
     "collections": {
-        "title": "02 — Dynamic Lists & Slices",
-        "description": "Heap-managed dynamic lists with push, pop, insert, remove, and contains.",
+        "title": "Growing lists",
+        "description": "Add, remove, insert and search items in a list that grows and shrinks as the program runs.",
         "code": `module main;
 
 fn main() {
@@ -53,8 +53,8 @@ fn main() {
 `
     },
     "stack_queue": {
-        "title": "03 — LIFO Stacks & FIFO Queues",
-        "description": "Type-safe native ADTs without manual pointer management.",
+        "title": "Stacks and queues",
+        "description": "Last-in-first-out and first-in-first-out containers, with no pointers to manage.",
         "code": `module main;
 
 fn main() {
@@ -82,8 +82,8 @@ fn main() {
 `
     },
     "value_semantics": {
-        "title": "04 — Deep-Copy Value Semantics",
-        "description": "Proves that copying or passing collections copies state completely, eliminating aliasing.",
+        "title": "Copies, not shared data",
+        "description": "Shows that copying or passing a collection gives an independent copy, so two names never change each other.",
         "code": `module main;
 
 fn modify_copy(items: list<int>) {
@@ -106,8 +106,8 @@ fn main() {
 `
     },
     "switch_matching": {
-        "title": "05 — Switch-Case Matching",
-        "description": "Multi-branch pattern matching on integers and strings with mandatory break.",
+        "title": "Choosing with switch",
+        "description": "Pick between many cases on numbers and on text, with a default for everything else.",
         "code": `module main;
 
 fn main() {
@@ -136,8 +136,8 @@ fn main() {
 `
     },
     "transpile_demo": {
-        "title": "06 — ISO C99 Transpilation",
-        "description": "Program suitable for immediate transpilation into hardened ISO C99 code.",
+        "title": "Ready for C",
+        "description": "A small program written to show off the C99 compiler: press Transpile C99 to see the C it produces.",
         "code": `module main;
 
 fn main() {
@@ -156,8 +156,8 @@ fn main() {
 `
     },
     "error_diagnostic": {
-        "title": "07 — Diagnostics & Typo Recovery",
-        "description": "Trigger the diagnostic engine with an identifier typo to inspect Levenshtein suggestions.",
+        "title": "A helpful error",
+        "description": "Contains a deliberate typo, so you can see how C-- explains the mistake and suggests the fix.",
         "code": `module main;
 
 fn main() {
@@ -169,8 +169,8 @@ fn main() {
 `
     },
     "algorithms_bfs": {
-        "title": "08 — Algorithms: Grid BFS",
-        "description": "Breadth-first search over a maze using nested arrays, a queue, break/continue and constants.",
+        "title": "Shortest path in a maze",
+        "description": "Breadth-first search over a grid with a queue, finding the shortest way out.",
         "code": `module grid_bfs;
 
 // Shortest path through a maze with breadth-first search.
@@ -226,8 +226,8 @@ fn main() {
 `
     },
     "maps_structs": {
-        "title": "09 — Maps, Sets & Structs",
-        "description": "Word counting with map<string, int>, de-duplication with set<int>, and a list of structs updated in place.",
+        "title": "Maps, sets and structs",
+        "description": "Count words with a map, remove duplicates with a set, and rank records stored in structs.",
         "code": `module main;
 
 // Maps, sets and structs: the everyday tools of algorithm problems.
@@ -353,6 +353,8 @@ document.addEventListener("DOMContentLoaded", () => {
     applyPlatformLabels();
     initThemeToggle();
     initNavigationTabs();
+    initNavMenu();
+    initRemovalTabs();
     initCodeEditor();
     initSplitResizer();
     initOutputTabs();
@@ -527,6 +529,8 @@ function initNavigationTabs() {
         if (url.origin !== location.origin) return;
         const tab = tabFromPath(url.pathname);
         if (!tab) return;
+        // Links that carry parameters (an example to open, shared code) load normally so the page can read them
+        if (url.search) return;
         // Same-page anchors scroll natively
         if (tab === state.currentTab && url.hash && url.pathname === location.pathname) return;
         e.preventDefault();
@@ -580,6 +584,52 @@ function initNavigationTabs() {
     idle(() => TAB_IDS.forEach(tab => {
         if (!$(`view-${tab}`)) fetchPage(TAB_PATHS[tab]).catch(() => {});
     }));
+}
+
+/* Home page: tabs that switch between the bugs C-- removes (all panels show without JavaScript). */
+function initRemovalTabs() {
+    // Delegated, so it also works when the home view is loaded later by client-side navigation
+    const select = (tab, focus) => {
+        const tabs = [...tab.closest(".removal-tabs").querySelectorAll(".removal-tab")];
+        tabs.forEach(t => {
+            const on = t === tab;
+            t.setAttribute("aria-selected", String(on));
+            t.tabIndex = on ? 0 : -1;
+            const panel = $(t.getAttribute("aria-controls"));
+            if (panel) panel.classList.toggle("is-active", on);
+        });
+        if (focus) tab.focus();
+    };
+    document.addEventListener("click", (e) => {
+        const tab = e.target.closest(".removal-tab");
+        if (tab) select(tab, false);
+    });
+    document.addEventListener("keydown", (e) => {
+        const tab = e.target.closest && e.target.closest(".removal-tab");
+        if (!tab) return;
+        const tabs = [...tab.closest(".removal-tabs").querySelectorAll(".removal-tab")];
+        const i = tabs.indexOf(tab);
+        const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (e.key === "Home") { e.preventDefault(); select(tabs[0], true); }
+        else if (e.key === "End") { e.preventDefault(); select(tabs[tabs.length - 1], true); }
+        else if (step) { e.preventDefault(); select(tabs[(i + step + tabs.length) % tabs.length], true); }
+    });
+}
+
+/* The narrow-screen menu is a <details>; close it after a choice, on Escape and on outside clicks. */
+function initNavMenu() {
+    const menu = $("nav-menu");
+    if (!menu) return;
+    const close = () => { menu.open = false; };
+    menu.addEventListener("click", (e) => { if (e.target.closest(".nav-menu-panel a")) close(); });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && menu.open) {
+            close();
+            menu.querySelector("summary").focus();
+        }
+    });
+    document.addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) close(); });
+    window.matchMedia("(min-width: 961px)").addEventListener("change", (e) => { if (e.matches) close(); });
 }
 
 function fetchPage(path) {
@@ -1098,15 +1148,23 @@ function initCodeEditor() {
     let initial = FALLBACK_PRESETS["factorial"].code;
     let presetKey = "factorial";
     let fromShare = false;
-    const shared = new URLSearchParams(location.search).get("code");
-    if (shared) {
+    let fromExample = false;
+    const params = new URLSearchParams(location.search);
+    const shared = params.get("code");
+    const exampleKey = params.get("example");
+    if (exampleKey && FALLBACK_PRESETS[exampleKey]) {
+        initial = FALLBACK_PRESETS[exampleKey].code;
+        presetKey = exampleKey;
+        fromExample = true;
+        history.replaceState(null, "", location.pathname + location.hash);
+    } else if (shared) {
         try {
             initial = decodeShare(shared);
             fromShare = true;
             history.replaceState(null, "", location.pathname + location.hash);
         } catch { /* malformed share link: fall through to draft */ }
     }
-    if (!fromShare) {
+    if (!fromShare && !fromExample) {
         try {
             const draft = JSON.parse(storageGet(STORAGE_KEYS.draft) || "null");
             if (draft && typeof draft.code === "string") {
@@ -1125,9 +1183,9 @@ function initCodeEditor() {
 
     editor.value = initial;
     render();
-    if (fromShare) {
+    if (fromShare || fromExample) {
         saveDraft();
-        setTimeout(() => showToast("Loaded shared program"), 300);
+        setTimeout(() => showToast(fromExample ? `Loaded example: ${FALLBACK_PRESETS[presetKey].title}` : "Loaded shared program"), 300);
     }
 }
 
@@ -1778,6 +1836,10 @@ function buildCommands() {
     ];
     TAB_IDS.forEach((tab, i) => commands.push({ group: "Navigate", label: `Go to ${TAB_LABELS[tab]}`, hint: `Alt ${i + 1}`, run: () => navigateTo(tab) }));
     commands.push(
+        { group: "Docs", label: "Get started: run C-- in the browser or install it", run: () => location.assign("/install") },
+        { group: "Docs", label: "Open the Handbook", run: () => location.assign("/handbook") },
+        { group: "Docs", label: "Browse examples", run: () => location.assign("/examples") },
+        { group: "Docs", label: "Read the changelog", run: () => location.assign("/changelog") },
         { group: "Learn", label: "Open the course", run: () => location.assign("/learn") },
         { group: "Learn", label: "Start Foundations (new to programming)", run: () => location.assign("/learn/foundations/first-program") },
         { group: "Learn", label: "Start Algorithms & Data Structures", run: () => location.assign("/learn/algorithms/arrays-and-lists") }
@@ -1786,8 +1848,8 @@ function buildCommands() {
         commands.push({ group: "Examples", label: FALLBACK_PRESETS[key].title, run: () => { navigateTo("playground"); loadPreset(key); } });
     });
     commands.push(
-        { group: "Links", label: "Open language specification (PDF)", run: () => window.open("/document/C_Minus_Minus_Language_Specification_and_Compiler_Report.pdf", "_blank", "noopener") },
-        { group: "Links", label: "Open GitHub repository", run: () => window.open("https://github.com/ronitmexson2924/C--", "_blank", "noopener") }
+        { group: "Links", label: "Open the Handbook (PDF)", run: () => window.open("/document/C-Minus-Minus-Handbook.pdf", "_blank", "noopener") },
+        { group: "Links", label: "Open GitHub repository", run: () => window.open("https://github.com/OsirisCanCode/C--", "_blank", "noopener") }
     );
     return commands;
 }

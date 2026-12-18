@@ -144,9 +144,14 @@ def _zero(t: Type) -> str:
 
 
 def _int_lit(v: int) -> str:
+    """An int64_t constant. INT64_C gives the literal exactly int64_t's type
+    (long on 64-bit Linux, long long on macOS/Windows), so it matches
+    PRId64 in printf on every platform."""
     if v == INT64_MIN:
-        return "(-9223372036854775807LL - 1LL)"
-    return f"{v}LL"
+        return "INT64_MIN"
+    if v < 0:
+        return f"(-INT64_C({-v}))"
+    return f"INT64_C({v})"
 
 
 def _float_lit(v: float) -> str:
@@ -431,7 +436,7 @@ class CCodegen:
 
     @classmethod
     def _paren(cls, code: str) -> str:
-        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*|[0-9][0-9.eE+-]*(LL)?|true|false", code) or cls._balanced(code):
+        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*|[0-9][0-9.eE+-]*|INT64_C\([0-9]+\)|true|false", code) or cls._balanced(code):
             return code
         return f"({code})"
 
@@ -590,8 +595,10 @@ class CCodegen:
         for i, n in enumerate(nodes):
             later = nodes[i + 1:]
             later_muts: set[str] = set()
+            later_reads: set[str] = set()
             for x in later:
                 later_muts |= P.muts(x)
+                later_reads |= P.reads(x)
             later_fall = any(P.fallible(x) for x in later)
             earlier_reads: set[str] = set()
             for x in nodes[:i]:
@@ -603,7 +610,11 @@ class CCodegen:
             elif isinstance(n, Variable):
                 if hazard and modes[i] == "val" and is_heap(t):
                     code = self._hoist(t, code, snapshot=True)
-            elif (P.fallible(n) and later_fall) or hazard or (P.muts(n) & earlier_reads):
+            # Hoist n when C could run it in the wrong order: it may fail and so may a
+            # later operand, a later operand changes what it reads, or it changes
+            # what an earlier or later operand reads (C leaves the order of
+            # function arguments and of +, -, * operands unspecified).
+            elif (P.fallible(n) and later_fall) or hazard or (P.muts(n) & (earlier_reads | later_reads)):
                 code = self._hoist(t, code, snapshot=hazard)
             res.append((t, code))
         return res

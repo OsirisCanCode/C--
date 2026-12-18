@@ -1,202 +1,187 @@
-        <section class="tab-view" id="view-overview" aria-labelledby="home-title">
-            <div class="content-wrapper">
-                <div class="hero">
-                    <div class="hero-copy">
-                        <div class="doc-eyebrow">C-- programming language &middot; v0.2.0</div>
-                        <h1 class="hero-title" id="home-title">C Minus Minus: memory safety by removal, not by runtime.</h1>
-                        <p class="doc-lead">
-                            C-- keeps the deterministic control flow and small runtime footprint of ISO C, and removes the
-                            constructs behind entire classes of memory-corruption bugs at the grammar level. Write it in the
-                            browser, run it in the reference interpreter, or transpile it to portable C99.
+        <section class="tab-view home-view" id="view-overview" aria-labelledby="home-title">
+            <div class="home">
+                <div class="home-hero">
+                    <div class="home-pitch">
+                        <h1 class="home-title" id="home-title">Keep C&rsquo;s style. <span class="home-title-line">Delete its <s class="strike">crash bugs</s>.</span></h1>
+                        <p class="home-lead">
+                            C-- (C Minus Minus) is a free, memory-safe programming language. It reads like C, but pointers,
+                            null and unchecked memory are not part of it, so the bugs they cause cannot be written.
                         </p>
-                        <div class="hero-actions">
-                            <a class="btn btn-primary btn-lg" href="/playground">Open the online playground</a>
-                            <a class="btn btn-secondary btn-lg" href="/learn">Learn C-- step by step</a>
+                        <div class="home-actions">
+                            <a class="btn btn-primary btn-xl" id="home-cta" href="/install">Get started</a>
+                            <a class="btn btn-secondary btn-xl" href="/learn">Learn C--</a>
                         </div>
-                        <div class="install-snippet">
-                            <span class="install-prompt" aria-hidden="true">$</span>
-                            <code id="install-cmd">python3 -m cmm run demo.cmm</code>
-                            <button class="install-copy" data-copy-target="install-cmd" title="Copy command" aria-label="Copy command">
-                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
-                            </button>
-                        </div>
+                        <p class="home-also">
+                            Or read <a href="/handbook">the Handbook</a>, browse <a href="/examples">examples</a>, or open the
+                            <a href="/playground">playground</a>. Everything runs in your browser.
+                        </p>
                     </div>
-                    <div class="hero-code">
-                        <div class="hero-code-header">
-                            <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                            <span class="hero-code-file">factorial.cmm</span>
-                            <button class="btn-load-snippet" data-snippet="factorial" title="Load example in the playground">Run in playground &rarr;</button>
+
+                    <div class="removal" aria-labelledby="removal-title">
+                        <h2 class="sr-only" id="removal-title">What C-- removes, shown in code</h2>
+                        <div class="removal-tabs js-only" role="tablist" aria-label="Choose a bug C-- removes">
+                            <button type="button" class="removal-tab" role="tab" id="rm-tab-null" aria-controls="rm-null" aria-selected="true">Null pointers</button>
+                            <button type="button" class="removal-tab" role="tab" id="rm-tab-bounds" aria-controls="rm-bounds" aria-selected="false" tabindex="-1">Out of bounds</button>
+                            <button type="button" class="removal-tab" role="tab" id="rm-tab-overflow" aria-controls="rm-overflow" aria-selected="false" tabindex="-1">Overflow</button>
                         </div>
-<pre class="syntax-code"><code><span class="token-kw">module</span> main;
 
-<span class="token-kw">fn</span> <span class="token-fn">factorial</span>(n: <span class="token-type">int</span>) -&gt; <span class="token-type">int</span> {
-    <span class="token-kw">if</span> (n &lt;= <span class="token-num">1</span>) { <span class="token-kw">return</span> <span class="token-num">1</span>; }
-    <span class="token-kw">return</span> n * <span class="token-fn">factorial</span>(n - <span class="token-num">1</span>);
-}
+                        <div class="removal-panel is-active" id="rm-null" role="tabpanel" aria-labelledby="rm-tab-null">
+                            <h3 class="removal-name">Null pointers</h3>
+                            <figure class="rm-well rm-c">
+                                <figcaption><span class="rm-lang">C</span><span class="rm-verdict rm-bad">Compiles, then crashes</span></figcaption>
+<pre><code><span class="token-type">int</span> *user = <s class="strike">NULL</s>;
+printf(<span class="token-str">"%d"</span>, <s class="strike">*user</s>);</code></pre>
+                            </figure>
+                            <figure class="rm-well rm-cmm">
+                                <figcaption><span class="rm-lang">C--</span><span class="rm-verdict rm-good">Runs</span></figcaption>
+<pre><code><span class="token-kw">let</span> user = <span class="token-num">42</span>;  <span class="token-comment">// every name gets a value</span>
+<span class="token-kw">print</span>(user);</code></pre>
+                                <p class="rm-result"><span class="rm-result-label">Output</span><code>42</code></p>
+                            </figure>
+                            <p class="rm-why">C-- has no pointers and no null. There is nothing to forget to check.</p>
+                            <a class="rm-run" href="/playground?code=bW9kdWxlIHNhZmU7CgpmbiBtYWluKCkgewogICAgbGV0IHVzZXIgPSA0MjsgIC8vIGV2ZXJ5IG5hbWUgZ2V0cyBhIHZhbHVlCiAgICBwcmludCh1c2VyKTsKfQo">Run it yourself <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+                        </div>
 
-<span class="token-kw">fn</span> <span class="token-kw">main</span>() {
-    <span class="token-kw">let</span> result = <span class="token-fn">factorial</span>(<span class="token-num">6</span>);
-    <span class="token-kw">print</span>(result);   <span class="token-comment">// 720</span>
-}</code></pre>
+                        <div class="removal-panel" id="rm-bounds" role="tabpanel" aria-labelledby="rm-tab-bounds">
+                            <h3 class="removal-name">Out of bounds</h3>
+                            <figure class="rm-well rm-c">
+                                <figcaption><span class="rm-lang">C</span><span class="rm-verdict rm-bad">Reads whatever comes next</span></figcaption>
+<pre><code><span class="token-type">int</span> scores[<span class="token-num">3</span>] = {<span class="token-num">90</span>, <span class="token-num">85</span>, <span class="token-num">70</span>};
+printf(<span class="token-str">"%d"</span>, <s class="strike">scores[3]</s>);</code></pre>
+                            </figure>
+                            <figure class="rm-well rm-cmm">
+                                <figcaption><span class="rm-lang">C--</span><span class="rm-verdict rm-stop">Stops with a clear message</span></figcaption>
+<pre><code><span class="token-kw">let</span> scores = [<span class="token-num">90</span>, <span class="token-num">85</span>, <span class="token-num">70</span>];
+<span class="token-kw">print</span>(scores[<span class="token-num">3</span>]);</code></pre>
+                                <p class="rm-result"><span class="rm-result-label">C-- says</span><code data-home-diag="bounds">runtime error: index out of range (index 3, length 3)</code></p>
+                            </figure>
+                            <p class="rm-why">Every index is checked. A bad one stops the program at that line, with the length it should have used.</p>
+                            <a class="rm-run" href="/playground?code=bW9kdWxlIGJvdW5kczsKCmZuIG1haW4oKSB7CiAgICBsZXQgc2NvcmVzID0gWzkwLCA4NSwgNzBdOwogICAgcHJpbnQoc2NvcmVzWzNdKTsKfQo">Run it yourself <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+                        </div>
+
+                        <div class="removal-panel" id="rm-overflow" role="tabpanel" aria-labelledby="rm-tab-overflow">
+                            <h3 class="removal-name">Overflow</h3>
+                            <figure class="rm-well rm-c">
+                                <figcaption><span class="rm-lang">C</span><span class="rm-verdict rm-bad">Undefined behaviour</span></figcaption>
+<pre><code><span class="token-type">int64_t</span> big = INT64_MAX;
+big = <s class="strike">big + 1</s>;</code></pre>
+                            </figure>
+                            <figure class="rm-well rm-cmm">
+                                <figcaption><span class="rm-lang">C--</span><span class="rm-verdict rm-stop">Stops with a clear message</span></figcaption>
+<pre><code><span class="token-kw">mut</span> big = <span class="token-num">9223372036854775807</span>;
+big = big + <span class="token-num">1</span>;</code></pre>
+                                <p class="rm-result"><span class="rm-result-label">C-- says</span><code data-home-diag="overflow">runtime error: integer overflow</code></p>
+                            </figure>
+                            <p class="rm-why">Numbers never wrap around silently. Overflow and division by zero stop the program instead of producing a wrong answer.</p>
+                            <a class="rm-run" href="/playground?code=bW9kdWxlIG92ZXJmbG93OwoKZm4gbWFpbigpIHsKICAgIG11dCBiaWcgPSA5MjIzMzcyMDM2ODU0Nzc1ODA3OwogICAgYmlnID0gYmlnICsgMTsKfQo">Run it yourself <svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+                        </div>
+                        <div class="removal-foot">
+                            <ul class="removal-tags" aria-label="Removed from the language">
+                                <li><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>No null</li>
+                                <li><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>No pointer math</li>
+                                <li><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>No unchecked index</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
 
-                <div class="stats-row">
-                    <div class="stat"><span class="stat-val">60</span><span class="stat-lbl">Diagnostic codes</span></div>
-                    <div class="stat"><span class="stat-val">10</span><span class="stat-lbl">Precedence tiers</span></div>
-                    <div class="stat"><span class="stat-val">2</span><span class="stat-lbl">Execution backends</span></div>
-                    <div class="stat"><span class="stat-val">0</span><span class="stat-lbl">Runtime dependencies</span></div>
-                </div>
-
-                <section class="prose-section" aria-labelledby="what-is">
-                    <h2 class="section-title" id="what-is">What is C--?</h2>
-                    <div class="prose">
-                        <p>
-                            C-- (pronounced &ldquo;C minus minus&rdquo;) is a statically typed, imperative systems programming
-                            language built as a compiler design project. Its guiding principle is <strong>Safety by Removal</strong>:
-                            instead of adding a garbage collector, a borrow checker, or runtime sanitizers on top of C, C-- deletes
-                            the features that make memory corruption possible. There are no raw pointers, no null values, no
-                            pointer arithmetic and no uninitialized variables, so the bugs that depend on them cannot be written.
-                        </p>
-                        <p>
-                            The toolchain is written in pure Python with zero external runtime dependencies. A handwritten lexer,
-                            a recursive descent parser with Pratt precedence climbing, and a semantic analyzer check every program
-                            before it runs. Verified programs then execute in a deterministic tree-walking interpreter, or are
-                            transpiled into self-contained, bounds-checked ISO C99 that compiles cleanly with GCC, Clang, or MSVC.
-                        </p>
-                        <p class="prose-note">
-                            Not to be confused with the older <em>C--</em> intermediate language used inside the Glasgow Haskell
-                            Compiler. This C-- is a source language for people writing programs.
-                        </p>
+                <section class="home-section" aria-labelledby="left-out">
+                    <div class="home-section-head">
+                        <h2 class="home-h2" id="left-out">What C-- leaves out</h2>
+                        <p class="home-sub">C-- (pronounced &ldquo;C minus minus&rdquo;) keeps C&rsquo;s explicit, step-by-step style. Instead of adding a garbage collector or a borrow checker, it deletes the features that make memory bugs possible.</p>
                     </div>
+                    <dl class="removed-list">
+                        <div class="removed-row">
+                            <dt><code><s class="strike">&amp;x</s></code> <code><s class="strike">*p</s></code></dt>
+                            <dd><strong>No pointers.</strong> No address-of, no dereference, no pointer arithmetic. Lists, maps and structs do the work instead.</dd>
+                        </div>
+                        <div class="removed-row">
+                            <dt><code><s class="strike">NULL</s></code></dt>
+                            <dd><strong>No null.</strong> A value always exists, so there is nothing to check before you use it.</dd>
+                        </div>
+                        <div class="removed-row">
+                            <dt><code><s class="strike">int x;</s></code></dt>
+                            <dd><strong>No uninitialized variables.</strong> Every name gets a value the moment it is made.</dd>
+                        </div>
+                        <div class="removed-row">
+                            <dt><code><s class="strike">a[i]</s></code></dt>
+                            <dd><strong>No unchecked indexing.</strong> Every position in a collection is checked before it is read or written.</dd>
+                        </div>
+                        <div class="removed-row">
+                            <dt><code><s class="strike">if (n)</s></code></dt>
+                            <dd><strong>No truthy numbers.</strong> Conditions must be real <code>true</code> or <code>false</code> values.</dd>
+                        </div>
+                        <div class="removed-row">
+                            <dt><code><s class="strike">int *b = a;</s></code></dt>
+                            <dd><strong>No accidental sharing.</strong> Assigning or passing a collection copies it, so two names never change each other. Values are read-only unless you write <code>mut</code>.</dd>
+                        </div>
+                    </dl>
                 </section>
 
-                <section class="prose-section" aria-labelledby="why">
-                    <h2 class="section-title" id="why">Why memory safety matters</h2>
-                    <div class="prose">
-                        <p>
-                            Microsoft&rsquo;s Security Response Center has reported that about 70% of the vulnerabilities it assigns a
-                            CVE each year are memory-safety issues, and the Chromium project reports a similar share among its
-                            serious security bugs
-                            (<a href="https://msrc.microsoft.com/blog/2019/07/a-proactive-approach-to-more-secure-code/" target="_blank" rel="noopener">MSRC, 2019</a>;
-                            <a href="https://www.chromium.org/Home/chromium-security/memory-safety/" target="_blank" rel="noopener">Chromium Security</a>).
-                            Buffer overflows, use-after-free, and null dereferences are the usual culprits. C-- removes the language
-                            features those bugs rely on, while keeping the explicit, predictable style that makes C easy to reason about.
-                        </p>
+                <section class="home-section" aria-labelledby="what-you-get">
+                    <div class="home-section-head">
+                        <h2 class="home-h2" id="what-you-get">Everything you need to learn and use it</h2>
                     </div>
+                    <div class="offer">
+                        <a class="offer-row" href="/learn">
+                            <span class="offer-name">Course</span>
+                            <span class="offer-text">20 short lessons, from your first program to graphs and dynamic programming. 28 problems graded by the real compiler, in your browser.</span>
+                            <span class="offer-go"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+                        </a>
+                        <a class="offer-row" href="/handbook">
+                            <span class="offer-name">Handbook</span>
+                            <span class="offer-text">The whole language in plain words, with examples you can run. Read it online or download the PDF.</span>
+                            <span class="offer-go"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+                        </a>
+                        <a class="offer-row" href="/playground">
+                            <span class="offer-name">Playground</span>
+                            <span class="offer-text">Write and run C-- with nothing to install. See the tokens, the syntax tree and the C99 your program becomes.</span>
+                            <span class="offer-go"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+                        </a>
+                        <a class="offer-row" href="/install">
+                            <span class="offer-name">Compiler</span>
+                            <span class="offer-text">An interpreter for quick feedback and a C99 compiler for fast native programs that keep every safety check.</span>
+                            <span class="offer-go"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
+                        </a>
+                    </div>
+                    <p class="home-proof">
+                        Checked by <strong>800+ automated tests</strong> on Linux, macOS and Windows. Every one of its
+                        <strong>60 error messages</strong> says what went wrong and how to fix it, and native programs built
+                        through C99 behave exactly like the interpreter.
+                    </p>
                 </section>
 
-                <div class="spec-comparison-grid">
-                    <div class="spec-panel">
-                        <div class="spec-panel-header">
-                            <span class="spec-index">01</span>
-                            <h2 class="spec-panel-title">Eliminated hazards</h2>
-                        </div>
-                        <p class="spec-panel-body">
-                            Rather than detecting unsafe operations after the fact, C-- removes the underlying constructs outright:
-                        </p>
-                        <dl class="spec-list">
-                            <div class="spec-list-row">
-                                <dt>Raw pointers</dt>
-                                <dd>No address-of (<code>&amp;</code>), dereference (<code>*</code>), or pointer arithmetic exists in the grammar.</dd>
-                            </div>
-                            <div class="spec-list-row">
-                                <dt>Null references</dt>
-                                <dd>Absent by construction. Every binding requires a statically verified initial value.</dd>
-                            </div>
-                            <div class="spec-list-row">
-                                <dt>Unchecked indexing</dt>
-                                <dd>All collection accesses validate bounds at runtime with deterministic traps.</dd>
-                            </div>
-                            <div class="spec-list-row">
-                                <dt>Implicit coercions</dt>
-                                <dd>Strict static typing prevents silent narrowing, signed/unsigned mismatches, and truthy casts.</dd>
-                            </div>
-                        </dl>
+                <section class="home-section" aria-labelledby="compare">
+                    <div class="home-section-head">
+                        <h2 class="home-h2" id="compare">C, C-- and Rust</h2>
+                        <p class="home-sub">How C-- compares with the language it simplifies, and with the best-known memory-safe systems language.</p>
                     </div>
-
-                    <div class="spec-panel">
-                        <div class="spec-panel-header">
-                            <span class="spec-index">02</span>
-                            <h2 class="spec-panel-title">Design philosophy</h2>
-                        </div>
-                        <p class="spec-panel-body">
-                            Modern memory-safe languages typically trade simplicity for expressive alias tracking (borrow checking, lifetime annotations) or a garbage-collected runtime.
-                        </p>
-                        <blockquote class="spec-quote">
-                            Where verification of arbitrary aliasing is complex, C-- enforces deep-copy value semantics and lexical immutability by default.
-                        </blockquote>
-                        <p class="spec-panel-body">
-                            By treating composite collections (<code>array</code>, <code>list</code>, <code>stack</code>, <code>queue</code>) as isolated values on assignment and argument passing, C-- guarantees alias freedom without lifetime annotations.
-                        </p>
-                    </div>
-                </div>
-
-                <section class="prose-section" aria-labelledby="compare">
-                    <h2 class="section-title" id="compare">C vs C-- vs Rust</h2>
-                    <p class="section-lead">How C-- compares with the language it simplifies and with the best-known memory-safe systems language.</p>
                     <div class="table-scroll">
                         <table class="compare-table">
                             <thead>
                                 <tr><th scope="col">Property</th><th scope="col">C</th><th scope="col">C--</th><th scope="col">Rust</th></tr>
                             </thead>
                             <tbody>
-                                <tr><th scope="row">Null pointers</th><td>Allowed</td><td class="is-cmm">Do not exist</td><td>Not in safe code (<code>Option</code>)</td></tr>
-                                <tr><th scope="row">Pointer arithmetic</th><td>Allowed</td><td class="is-cmm">Not in the grammar</td><td>Only inside <code>unsafe</code></td></tr>
-                                <tr><th scope="row">Default mutability</th><td>Mutable</td><td class="is-cmm">Immutable (<code>let</code>), opt-in <code>mut</code></td><td>Immutable, opt-in <code>mut</code></td></tr>
-                                <tr><th scope="row">Uninitialized variables</th><td>Allowed</td><td class="is-cmm">Rejected at compile time</td><td>Rejected at compile time</td></tr>
-                                <tr><th scope="row">Array bounds</th><td>Unchecked</td><td class="is-cmm">Always checked</td><td>Checked in safe code</td></tr>
-                                <tr><th scope="row">Signed integer overflow</th><td>Undefined behaviour</td><td class="is-cmm">Deterministic runtime trap</td><td>Panics in debug, wraps in release</td></tr>
-                                <tr><th scope="row">Aliasing model</th><td>Unrestricted</td><td class="is-cmm">Deep-copy value semantics</td><td>Ownership and borrowing</td></tr>
-                                <tr><th scope="row">Learning curve</th><td>Moderate</td><td class="is-cmm">Gentle, C-like</td><td>Steep</td></tr>
+                                <tr><th scope="row">Null pointers</th><td data-label="C">Allowed</td><td class="is-cmm" data-label="C--">Do not exist</td><td data-label="Rust">Not in safe code (<code>Option</code>)</td></tr>
+                                <tr><th scope="row">Pointer arithmetic</th><td data-label="C">Allowed</td><td class="is-cmm" data-label="C--">Not in the language</td><td data-label="Rust">Only inside <code>unsafe</code></td></tr>
+                                <tr><th scope="row">Default mutability</th><td data-label="C">Mutable</td><td class="is-cmm" data-label="C--">Read-only (<code>let</code>), opt-in <code>mut</code></td><td data-label="Rust">Immutable, opt-in <code>mut</code></td></tr>
+                                <tr><th scope="row">Uninitialized variables</th><td data-label="C">Allowed</td><td class="is-cmm" data-label="C--">Rejected before running</td><td data-label="Rust">Rejected at compile time</td></tr>
+                                <tr><th scope="row">Array bounds</th><td data-label="C">Unchecked</td><td class="is-cmm" data-label="C--">Always checked</td><td data-label="Rust">Checked in safe code</td></tr>
+                                <tr><th scope="row">Signed integer overflow</th><td data-label="C">Undefined behaviour</td><td class="is-cmm" data-label="C--">Stops with a clear message</td><td data-label="Rust">Panics in debug, wraps in release</td></tr>
+                                <tr><th scope="row">Sharing data</th><td data-label="C">Unrestricted</td><td class="is-cmm" data-label="C--">Values are copied</td><td data-label="Rust">Ownership and borrowing</td></tr>
+                                <tr><th scope="row">Learning curve</th><td data-label="C">Moderate</td><td class="is-cmm" data-label="C--">Gentle, C-like</td><td data-label="Rust">Steep</td></tr>
                             </tbody>
                         </table>
                     </div>
                 </section>
 
-                <section class="prose-section" aria-labelledby="features">
-                    <h2 class="section-title" id="features">Language features at a glance</h2>
-                    <ul class="feature-list">
-                        <li><strong>Static types:</strong> 64-bit <code>int</code>, IEEE-754 <code>float</code>, strict <code>bool</code>, and UTF-8 <code>string</code>.</li>
-                        <li><strong>Built-in containers:</strong> <code>array&lt;T&gt;</code>, <code>list&lt;T&gt;</code>, <code>stack&lt;T&gt;</code>, and <code>queue&lt;T&gt;</code> with value semantics.</li>
-                        <li><strong>Structured control flow:</strong> <code>if</code>/<code>else</code>, <code>switch</code>, <code>while</code>, <code>do</code>-<code>while</code>, and <code>for</code>, with mandatory braces.</li>
-                        <li><strong>Typed functions:</strong> explicit parameter and return types, recursion with a call-depth guard.</li>
-                        <li><strong>Friendly diagnostics:</strong> 60 error codes with plain-language explanations, fixes, and &ldquo;did you mean&rdquo; suggestions.</li>
-                        <li><strong>Two backends:</strong> a reference interpreter with a step watchdog, and an ISO C99 transpiler.</li>
-                    </ul>
+                <section class="home-close" aria-labelledby="start">
+                    <h2 class="home-h2" id="start">Write your first C-- program in a minute.</h2>
+                    <p class="home-sub">No account and nothing to install: the compiler runs in your browser.</p>
+                    <div class="home-actions">
+                        <a class="btn btn-primary btn-xl" href="/install">Get started</a>
+                        <a class="btn btn-secondary btn-xl" href="/playground">Open the playground</a>
+                    </div>
                 </section>
-
-                <section class="prose-section" aria-labelledby="get-started">
-                    <h2 class="section-title" id="get-started">Get started in a minute</h2>
-                    <p class="section-lead">C-- needs only Python 3.10 or newer. Clone the repository and run a program directly:</p>
-<pre class="syntax-code code-block"><code>git clone https://github.com/ronitmexson2924/C--.git
-cd C--
-python3 -m cmm run demo.cmm        <span class="token-comment"># run in the interpreter</span>
-python3 -m cmm check demo.cmm      <span class="token-comment"># type-check only</span></code></pre>
-                    <p class="section-lead">
-                        Prefer not to install anything? Use the <a href="/playground">online C-- playground</a>, browse the
-                        <a href="/reference">syntax reference</a>, see how the <a href="/pipeline">compiler pipeline</a> works,
-                        explore the <a href="/architecture">language architecture</a>, or meet <a href="/about">the team behind C--</a>.
-                        The full source is on <a href="https://github.com/ronitmexson2924/C--" target="_blank" rel="noopener">the C-- GitHub repository</a>.
-                    </p>
-                </section>
-
-                <nav class="next-links" aria-label="Explore">
-                    <a class="link-card" href="/playground">
-                        <span class="link-card-label">Try it</span>
-                        <span class="link-card-value">Online playground &amp; compiler explorer</span>
-                        <span class="link-card-arrow" aria-hidden="true">&rarr;</span>
-                    </a>
-                    <a class="link-card" href="/architecture">
-                        <span class="link-card-label">Learn</span>
-                        <span class="link-card-value">Six core safety guarantees</span>
-                        <span class="link-card-arrow" aria-hidden="true">&rarr;</span>
-                    </a>
-                    <a class="link-card" href="/about">
-                        <span class="link-card-label">About</span>
-                        <span class="link-card-value">Team, advisor &amp; FAQ</span>
-                        <span class="link-card-arrow" aria-hidden="true">&rarr;</span>
-                    </a>
-                </nav>
             </div>
         </section>

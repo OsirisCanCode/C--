@@ -1,7 +1,6 @@
         <section class="tab-view" id="view-syntax" aria-labelledby="reference-title">
             <div class="content-wrapper">
                 <div class="doc-header">
-                    <div class="doc-eyebrow">Grammar &amp; idioms</div>
                     <h1 class="doc-title" id="reference-title">C-- language reference and syntax guide</h1>
                     <p class="doc-lead">
                         Canonical patterns for bindings, functions, containers, and structured control flow. Open any card in the playground to run it.
@@ -16,7 +15,7 @@
                     <article class="syntax-card" id="bindings">
                         <div class="syntax-card-header">
                             <h2 class="syntax-title"><a class="anchor-link" href="#bindings">01. Bindings &amp; scalar types</a></h2>
-                            <button class="btn-load-snippet" data-snippet="bindings" title="Load example in Playground">Open in playground &rarr;</button>
+                            <button class="btn-load-snippet" data-snippet="bindings" title="Load example in Playground">Open in playground <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
                         </div>
                         <p class="syntax-intro">C-- has four scalar types: 64-bit <code>int</code>, IEEE-754 <code>float</code>, <code>bool</code>, and UTF-8 <code>string</code>. Types are inferred from the initializer, every binding must be initialized, and only bindings declared with <code>mut</code> can be reassigned.</p>
                         <pre class="syntax-code"><code><span class="token-kw">let</span> immut = <span class="token-num">42</span>;         <span class="token-comment">// Immutable by default</span>
@@ -32,7 +31,7 @@ counter = counter + <span class="token-num">1</span>;  <span class="token-commen
                     <article class="syntax-card" id="functions">
                         <div class="syntax-card-header">
                             <h2 class="syntax-title"><a class="anchor-link" href="#functions">02. Functions &amp; procedures</a></h2>
-                            <button class="btn-load-snippet" data-snippet="functions" title="Load example in Playground">Open in playground &rarr;</button>
+                            <button class="btn-load-snippet" data-snippet="functions" title="Load example in Playground">Open in playground <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
                         </div>
                         <p class="syntax-intro">Functions declare typed parameters and an explicit return type after <code>-&gt;</code>. Procedures omit the arrow. The analyzer verifies that every path of a typed function returns a value of the right type.</p>
                         <pre class="syntax-code"><code><span class="token-comment">// Typed function with explicit return type</span>
@@ -51,7 +50,7 @@ counter = counter + <span class="token-num">1</span>;  <span class="token-commen
                     <article class="syntax-card" id="arrays-lists">
                         <div class="syntax-card-header">
                             <h2 class="syntax-title"><a class="anchor-link" href="#arrays-lists">03. Arrays &amp; dynamic lists</a></h2>
-                            <button class="btn-load-snippet" data-snippet="collections" title="Load example in Playground">Open in playground &rarr;</button>
+                            <button class="btn-load-snippet" data-snippet="collections" title="Load example in Playground">Open in playground <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
                         </div>
                         <p class="syntax-intro">Arrays have a fixed length and lists grow dynamically. Every index is bounds-checked at runtime, and assigning or passing a collection copies it, so two names never share the same data.</p>
                         <pre class="syntax-code"><code><span class="token-comment">// Fixed-capacity array (bounds checked)</span>
@@ -70,7 +69,7 @@ items.<span class="token-fn">insert</span>(<span class="token-num">1</span>, <sp
                     <article class="syntax-card" id="stacks-queues">
                         <div class="syntax-card-header">
                             <h2 class="syntax-title"><a class="anchor-link" href="#stacks-queues">04. LIFO stacks &amp; FIFO queues</a></h2>
-                            <button class="btn-load-snippet" data-snippet="stack_queue" title="Load example in Playground">Open in playground &rarr;</button>
+                            <button class="btn-load-snippet" data-snippet="stack_queue" title="Load example in Playground">Open in playground <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
                         </div>
                         <p class="syntax-intro">Stacks (last in, first out) and queues (first in, first out) are built-in generic types. Popping or dequeuing an empty container raises a clear runtime error instead of reading invalid memory.</p>
                         <pre class="syntax-code"><code><span class="token-comment">// LIFO Stack</span>
@@ -89,7 +88,7 @@ q.<span class="token-fn">enqueue</span>(<span class="token-num">1</span>);
                     <article class="syntax-card" id="switch">
                         <div class="syntax-card-header">
                             <h2 class="syntax-title"><a class="anchor-link" href="#switch">05. Switch-case dispatch</a></h2>
-                            <button class="btn-load-snippet" data-snippet="switch_matching" title="Load example in Playground">Open in playground &rarr;</button>
+                            <button class="btn-load-snippet" data-snippet="switch_matching" title="Load example in Playground">Open in playground <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
                         </div>
                         <p class="syntax-intro"><code>switch</code> matches integers or strings. Each case has its own block, there is no fall-through, and the analyzer rejects duplicate cases and mismatched types.</p>
                         <pre class="syntax-code"><code><span class="token-kw">let</span> day = <span class="token-num">3</span>;
@@ -110,7 +109,7 @@ q.<span class="token-fn">enqueue</span>(<span class="token-num">1</span>);
                     <article class="syntax-card" id="control-flow">
                         <div class="syntax-card-header">
                             <h2 class="syntax-title"><a class="anchor-link" href="#control-flow">06. Iteration &amp; branching</a></h2>
-                            <button class="btn-load-snippet" data-snippet="loops" title="Load example in Playground">Open in playground &rarr;</button>
+                            <button class="btn-load-snippet" data-snippet="loops" title="Load example in Playground">Open in playground <svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
                         </div>
                         <p class="syntax-intro">Conditions must be <code>bool</code> and braces are mandatory. C-- supports <code>if</code>/<code>else if</code>/<code>else</code>, C-style <code>for</code> loops with a scoped counter, <code>while</code>, and <code>do</code>-<code>while</code>.</p>
                         <pre class="syntax-code"><code><span class="token-comment">// Conditional branching</span>
@@ -136,17 +135,17 @@ q.<span class="token-fn">enqueue</span>(<span class="token-num">1</span>);
                     <a class="link-card" href="/playground">
                         <span class="link-card-label">Try it</span>
                         <span class="link-card-value">Run any snippet in the playground</span>
-                        <span class="link-card-arrow" aria-hidden="true">&rarr;</span>
+                        <span class="link-card-arrow"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
                     </a>
                     <a class="link-card" href="/pipeline">
                         <span class="link-card-label">Internals</span>
                         <span class="link-card-value">How C-- code is compiled</span>
-                        <span class="link-card-arrow" aria-hidden="true">&rarr;</span>
+                        <span class="link-card-arrow"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
                     </a>
                     <a class="link-card" href="/about">
                         <span class="link-card-label">FAQ</span>
                         <span class="link-card-value">Questions about C--</span>
-                        <span class="link-card-arrow" aria-hidden="true">&rarr;</span>
+                        <span class="link-card-arrow"><svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></span>
                     </a>
                 </nav>
             </div>

@@ -64,6 +64,12 @@ INT64_MIN = -9223372036854775808
 INT64_MAX = 9223372036854775807
 
 
+# Stack for the thread that runs a program, so deep C-- recursion reaches the
+# R007 depth limit instead of overflowing the native stack. Windows only accepts
+# sizes strictly below 256 MiB (CPython's THREAD_MAX_STACKSIZE); at exactly 256 MiB
+# the call fails and the thread silently gets the 1 MB default.
+THREAD_STACK_BYTES = 255 * 1024 * 1024
+
 class ReturnSignal(Exception):
     """Internal exception raised to handle return statements."""
 
@@ -253,7 +259,7 @@ class Interpreter:
             _worker()
         else:
             try:
-                threading.stack_size(256 * 1024 * 1024)
+                threading.stack_size(THREAD_STACK_BYTES)
             except (ValueError, OverflowError):
                 pass
 
