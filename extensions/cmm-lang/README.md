@@ -53,6 +53,16 @@ fn main() {
 | `set` | An empty set. |
 | `/*` | A block comment. |
 
+## Install
+
+Open the Extensions view (`Cmd+Shift+X` on macOS, `Ctrl+Shift+X` elsewhere), search for **C--**, and install **C-- Language & File Icons** by Ronit Mexson. Or run:
+
+```bash
+code --install-extension ronitmexson.cmm-lang
+```
+
+Marketplace page: <https://marketplace.visualstudio.com/items?itemName=ronitmexson.cmm-lang>
+
 ## Running C-- programs
 
 Run, Check and Transpile need the C-- compiler (Python 3.10 or newer):
