@@ -3,7 +3,7 @@
   "displayName": "C-- Language & File Icons",
   "description": "Syntax highlighting, snippets, Run/Check/Transpile commands and a 3D file icon for C-- (.cmm), the memory-safe C-like teaching language.",
   "version": "0.3.0",
-  "publisher": "PUBLISHER-ID-PLACEHOLDER",
+  "publisher": "ronitmexson",
   "author": {
     "name": "Ronit Mexson"
   },

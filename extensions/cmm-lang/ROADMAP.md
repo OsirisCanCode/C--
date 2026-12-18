@@ -21,11 +21,12 @@ Last checked: 18 December 2026, with `@vscode/vsce` 4.1.1 and `ovsx` 1.5.0.
 | Snippets (24) | `snippets/cmm.json` → `contributes.snippets` | Works (0.2.0). Every snippet compiles with `cmm check` |
 | Run / Check / Transpile commands, `cmm` task type, `$cmm` problem matcher | `compiler.js`, `package.json` | Works (0.3.0). Tested inside the editor (section 5, Phase 3) |
 | `.vsix` package | `cmm-lang-0.3.0.vsix` | Builds |
-| Published on VS Code Marketplace / Open VSX | — | **Not yet: needs your accounts (section 4)** |
+| Published on VS Code Marketplace | publisher `ronitmexson` (Microsoft account ronitmexson9@gmail.com) | **0.3.0 uploaded 18 Dec 2026** through the Marketplace website: https://marketplace.visualstudio.com/items?itemName=ronitmexson.cmm-lang |
+| Published on Open VSX | — | **Not yet:** needs an Eclipse account linked to GitHub `OsirisCanCode` (section 4c) |
 
 ### Changes made while preparing 0.1.0
 
-- `package.json`: publisher set to the placeholder `PUBLISHER-ID-PLACEHOLDER`, and these fields added: `author`, `contributors`, `license`, `pricing`, `homepage`, `repository` (with `directory`), `bugs`, `keywords`, `galleryBanner`, a square 256 px `icon`, `scripts`, and the `cmm.applyIcons` command (it was registered in code but missing from the Command Palette).
+- `package.json`: publisher set to `ronitmexson` (chosen 18 December 2026), and these fields added: `author`, `contributors`, `license`, `pricing`, `homepage`, `repository` (with `directory`), `bugs`, `keywords`, `galleryBanner`, a square 256 px `icon`, `scripts`, and the `cmm.applyIcons` command (it was registered in code but missing from the Command Palette).
 - Grammar fixes:
   - `/* */` block comments are now highlighted.
   - `==` is coloured as one comparison operator instead of two `=` signs.
@@ -127,7 +128,7 @@ Then open any `.cmm` file (for example `examples/fibonacci.cmm`) and check:
 3. The Explorer shows the blue C-- logo next to `.cmm` files. This uses the default "Seti" theme. Themes such as Material Icon Theme replace language icons with their own.
 4. `Cmd+/` (macOS) or `Ctrl+/` toggles `//` comments.
 
-To uninstall: `code --uninstall-extension PUBLISHER-ID-PLACEHOLDER.cmm-lang`. After you set your real publisher id, use `<your-id>.cmm-lang` instead.
+To uninstall: `code --uninstall-extension ronitmexson.cmm-lang`.
 
 To test without touching your normal VS Code setup:
 `code --extensions-dir /tmp/cmm-ext --user-data-dir /tmp/cmm-data --install-extension cmm-lang-0.3.0.vsix`, then `code --extensions-dir /tmp/cmm-ext --user-data-dir /tmp/cmm-data examples/`.
@@ -143,10 +144,15 @@ None of this has been done for you. Both routes are free. Do the Marketplace one
 ### 4a. Choose your publisher id and put it in `package.json`
 
 1. Pick a lowercase id made of letters, digits and hyphens, for example `ronitmexson`. It becomes part of the extension id (`<id>.cmm-lang`) and cannot be changed later.
-2. In `extensions/cmm-lang/package.json`, replace `"publisher": "PUBLISHER-ID-PLACEHOLDER"` with `"publisher": "<your-id>"`.
+2. Done: `extensions/cmm-lang/package.json` has `"publisher": "ronitmexson"`. Use `ronitmexson` wherever the steps below say `<your-id>`.
 3. Rebuild: `npx --yes @vscode/vsce package`.
 
 ### 4b. VS Code Marketplace (Microsoft, free)
+
+> **Done for 0.3.0 without a token.** Publisher `ronitmexson` was created at https://marketplace.visualstudio.com/manage/createpublisher while signed in as ronitmexson9@gmail.com. The `.vsix` was uploaded from **Manage Publishers & Extensions → New extension → Visual Studio Code**. (Azure DevOps gave a 500 error setting up a profile for the iCloud account, which is why the Gmail one owns the publisher.)
+>
+> **Releasing a new version the same way:** bump `version` in `package.json`, add a `CHANGELOG.md` entry, run `npx --yes @vscode/vsce package`, then on https://marketplace.visualstudio.com/manage/publishers/ronitmexson open the **⋯** menu next to the extension → **Update** and upload the new `.vsix`. The token steps below are only needed if you want `vsce publish` from the terminal or GitHub Actions.
+
 
 1. **Create a free Azure DevOps organisation.** Sign in at https://dev.azure.com with a Microsoft account (create one for free if needed) and create an organisation. Any name works. The organisation is only used to issue the token.
 2. **Create a Personal Access Token (PAT).** In Azure DevOps, open **User settings** (top right) → **Personal access tokens** → **New Token**:
