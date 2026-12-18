@@ -19,7 +19,8 @@ Last checked: 18 December 2026, with `@vscode/vsce` 4.1.1 and `ovsx` 1.5.0.
 | Marketplace icon | `icons/marketplace-icon.png` (256×256) | New |
 | README, CHANGELOG, LICENSE | top level of the extension | New. LICENSE is a copy of the repo's MIT licence |
 | Snippets (24) | `snippets/cmm.json` → `contributes.snippets` | Works (0.2.0). Every snippet compiles with `cmm check` |
-| `.vsix` package | `cmm-lang-0.2.0.vsix` | Builds |
+| Run / Check / Transpile commands, `cmm` task type, `$cmm` problem matcher | `compiler.js`, `package.json` | Works (0.3.0). Tested inside the editor (section 5, Phase 3) |
+| `.vsix` package | `cmm-lang-0.3.0.vsix` | Builds |
 | Published on VS Code Marketplace / Open VSX | — | **Not yet: needs your accounts (section 4)** |
 
 ### Changes made while preparing 0.1.0
@@ -116,7 +117,7 @@ code --version
 cd extensions/cmm-lang
 npx --yes @vscode/vsce package          # writes cmm-lang-<version>.vsix
 npx --yes @vscode/vsce ls               # lists exactly what goes into the .vsix
-code --install-extension cmm-lang-0.2.0.vsix
+code --install-extension cmm-lang-0.3.0.vsix
 ```
 
 Then open any `.cmm` file (for example `examples/fibonacci.cmm`) and check:
@@ -129,7 +130,7 @@ Then open any `.cmm` file (for example `examples/fibonacci.cmm`) and check:
 To uninstall: `code --uninstall-extension PUBLISHER-ID-PLACEHOLDER.cmm-lang`. After you set your real publisher id, use `<your-id>.cmm-lang` instead.
 
 To test without touching your normal VS Code setup:
-`code --extensions-dir /tmp/cmm-ext --user-data-dir /tmp/cmm-data --install-extension cmm-lang-0.2.0.vsix`, then `code --extensions-dir /tmp/cmm-ext --user-data-dir /tmp/cmm-data examples/`.
+`code --extensions-dir /tmp/cmm-ext --user-data-dir /tmp/cmm-data --install-extension cmm-lang-0.3.0.vsix`, then `code --extensions-dir /tmp/cmm-ext --user-data-dir /tmp/cmm-data examples/`.
 
 If you had the old hand-copied folder at `~/.vscode/extensions/ronitmexson.cmm-lang-0.1.0`, delete it before testing so the two copies don't both load.
 
@@ -162,7 +163,7 @@ None of this has been done for you. Both routes are free. Do the Marketplace one
    ```
 5. **Publish:**
    ```bash
-   npx --yes @vscode/vsce publish             # or: npx @vscode/vsce publish --packagePath cmm-lang-0.2.0.vsix
+   npx --yes @vscode/vsce publish             # or: npx @vscode/vsce publish --packagePath cmm-lang-0.3.0.vsix
    ```
    The listing appears at `https://marketplace.visualstudio.com/items?itemName=<your-id>.cmm-lang`, usually within a few minutes after an automatic scan.
 6. Later releases: `npx --yes @vscode/vsce publish patch`, `minor` or `major`. This bumps `version` in `package.json` and publishes in one step. Add a `CHANGELOG.md` entry first.
@@ -180,7 +181,7 @@ Open VSX is the registry used by VSCodium, Cursor, Windsurf, Google Antigravity,
    ```
 5. **Publish the same `.vsix`:**
    ```bash
-   npx --yes ovsx publish cmm-lang-0.2.0.vsix -p <OPEN_VSX_TOKEN>
+   npx --yes ovsx publish cmm-lang-0.3.0.vsix -p <OPEN_VSX_TOKEN>
    ```
 6. Optional, for a "verified" badge: on open-vsx.org, claim the namespace by following "Claim ownership of a namespace" (a GitHub issue in `EclipseFdn/open-vsx.org`).
 
@@ -188,7 +189,7 @@ Open VSX is the registry used by VSCodium, Cursor, Windsurf, Google Antigravity,
 
 - Update the website's Get started page to say "Install **C-- Language & File Icons** from the Extensions view" (or `code --install-extension <your-id>.cmm-lang`) instead of copying `extensions/cmm-lang` into `~/.vscode/extensions`. That page belongs to the website work, not to this folder.
 - Add the Marketplace and Open VSX badges to the repo README.
-- Tag the release in git: `git tag vscode-v0.2.0 && git push --tags`.
+- Tag the release in git: `git tag vscode-v0.3.0 && git push --tags`.
 
 ### 4e. Optional: publish from GitHub Actions (free for public repos)
 
@@ -220,7 +221,7 @@ jobs:
 
 Each phase is a minor version. Phases 2 and 6 need no compiler. Phases 3 to 5 call the `cmm` CLI that comes from `python3 -m pip install -e .` in the repo root (Python 3.10+).
 
-### Phase 1: publish the first release (now 0.2.0)
+### Phase 1: publish the first release (now 0.3.0)
 - **Needs:** your publisher id, the Azure DevOps PAT and the Open VSX token (section 4).
 - **Done when:** the extension installs from the Extensions view in VS Code and in VSCodium or Cursor.
 
@@ -232,7 +233,19 @@ Original plan:
 - Starter set: `module`/`main` skeleton, `fn`, `let`, `mut`, `if`/`else`, `while`, `do`/`while`, C-style `for`, `for … in`, `switch`/`case`, `struct`, and `print`. Take the exact syntax from `LANGUAGE_GUIDE.md` and `examples/`.
 - **Needs:** nothing new. Pure JSON. Add the `"Snippets"` category.
 
-### Phase 3: Run and Check commands (0.3.0)
+### Phase 3: Run and Check commands (0.3.0): done
+- Shipped in `compiler.js`. Commands run as VS Code tasks (`ProcessExecution`, so no shell quoting) with the `$cmm` problem matcher. With no folder open, they use a terminal that keeps its output and forwards typed lines to `input()`. Restricted Mode turns them off.
+- Tested inside Antigravity IDE 1.107 (a VS Code fork). It ran in a throwaway profile with `--extensionDevelopmentPath` and `--extensionTestsPath`, and all 22 checks passed:
+  - compiler auto-detection, and `cmm.compilerPath` set to a command (`python3 -m cmm`) or to a bad path;
+  - Run, Check and Transpile, with their exit codes;
+  - semantic and runtime errors landing in the Problems panel at the right line and column;
+  - the task provider, and a `tasks.json` task using `${workspaceFolder}`;
+  - `input()` with a folder open and with no folder;
+  - `--no-help`.
+- Not tested: Windows and Linux (the `py -3` fallback in particular) and real VS Code. Run the same checks there before 1.0.
+- Still open: `cmm --no-help check file` (flag before the subcommand) ignores `--no-help`. The extension always puts it after the subcommand, so this only matters for people typing the command themselves.
+
+Original plan:
 - Commands **C--: Run File** (`cmm run <file>`), **C--: Check File** (`cmm check <file>`) and **C--: Transpile to C** (`cmm transpile <file>`). Run them in an integrated terminal so `input` works, and add an editor title "▶" button for `.cmm`.
 - Setting `cmm.compilerPath` (default `cmm`). Fall back to `python3 -m cmm` / `py -3 -m cmm` when `cmm` is not on `PATH`. If neither works, show a message linking to the install steps.
 - Also add a `taskDefinitions` entry plus a **problem matcher** for the `file:line:col: <kind> error: message` format that `cmm check --no-help` prints. That gives you Problems-panel entries from a task before Phase 4.

@@ -2,11 +2,14 @@ const vscode = require('vscode');
 const { execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
+const { registerCompilerCommands } = require('./compiler');
 
 /**
  * @param {vscode.ExtensionContext} context
  */
 function activate(context) {
+    registerCompilerCommands(context);
+
     const pythonScript = path.join(__dirname, 'scripts', 'set_cmm_icon.py');
 
     function stampFileIcon(filePath) {

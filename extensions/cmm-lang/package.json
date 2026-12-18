@@ -1,8 +1,8 @@
 {
   "name": "cmm-lang",
   "displayName": "C-- Language & File Icons",
-  "description": "Syntax highlighting, editor support and a 3D file icon for C-- (.cmm), the memory-safe C-like teaching language.",
-  "version": "0.2.0",
+  "description": "Syntax highlighting, snippets, Run/Check/Transpile commands and a 3D file icon for C-- (.cmm), the memory-safe C-like teaching language.",
+  "version": "0.3.0",
   "publisher": "PUBLISHER-ID-PLACEHOLDER",
   "author": {
     "name": "Ronit Mexson"
@@ -38,7 +38,9 @@
     "memory safe",
     "syntax highlighting",
     "education",
-    "snippets"
+    "snippets",
+    "compiler",
+    "run"
   ],
   "icon": "icons/marketplace-icon.png",
   "galleryBanner": {
@@ -48,7 +50,13 @@
   "main": "./extension.js",
   "activationEvents": [
     "onLanguage:cmm",
-    "workspaceContains:**/*.cmm"
+    "workspaceContains:**/*.cmm",
+    "onCommand:cmm.runFile",
+    "onCommand:cmm.checkFile",
+    "onCommand:cmm.transpileFile",
+    "onCommand:cmm.showCompiler",
+    "onCommand:cmm.applyIcons",
+    "onCommand:workbench.action.tasks.runTask"
   ],
   "scripts": {
     "package": "npx --yes @vscode/vsce package",
@@ -89,6 +97,29 @@
     ],
     "commands": [
       {
+        "command": "cmm.runFile",
+        "title": "Run File",
+        "category": "C--",
+        "icon": "$(play)"
+      },
+      {
+        "command": "cmm.checkFile",
+        "title": "Check File",
+        "category": "C--",
+        "icon": "$(check)"
+      },
+      {
+        "command": "cmm.transpileFile",
+        "title": "Transpile to C",
+        "category": "C--",
+        "icon": "$(file-code)"
+      },
+      {
+        "command": "cmm.showCompiler",
+        "title": "Show Compiler in Use",
+        "category": "C--"
+      },
+      {
         "command": "cmm.applyIcons",
         "title": "Apply C-- Logo to .cmm Files in Finder (macOS)",
         "category": "C--"
@@ -97,10 +128,35 @@
     "configuration": {
       "title": "C--",
       "properties": {
+        "cmm.compilerPath": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "How to start the C-- compiler. Leave empty to find it automatically: `cmm` on your `PATH`, then `python3 -m cmm` (`py -3 -m cmm` on Windows). You can give a path to the `cmm` executable or a command such as `python3 -m cmm`.",
+          "scope": "machine-overridable"
+        },
+        "cmm.friendlyErrors": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Show the long \"what went wrong / how to fix\" explanation with each error. Turn off to pass `--no-help` for one-line errors."
+        },
         "cmm.macos.stampFinderIcons": {
           "type": "boolean",
           "default": false,
           "markdownDescription": "macOS only: when a `.cmm` file is created or saved, also set the C-- logo as its Finder icon. Needs `python3` with PyObjC (`python3 -m pip install pyobjc-framework-Cocoa`). Off by default because it changes file metadata outside the editor."
+        },
+        "cmm.run.maxSteps": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "default": null,
+          "minimum": 1,
+          "markdownDescription": "Stop a program after this many steps (`--max-steps`), to catch infinite loops. Empty means no limit."
+        },
+        "cmm.transpile.openOutput": {
+          "type": "boolean",
+          "default": true,
+          "description": "Open the generated .c file beside the editor after Transpile to C."
         }
       }
     },
@@ -109,6 +165,137 @@
         "language": "cmm",
         "path": "./snippets/cmm.json"
       }
+    ],
+    "menus": {
+      "editor/title/run": [
+        {
+          "command": "cmm.runFile",
+          "when": "resourceLangId == cmm",
+          "group": "navigation@0"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "cmm.runFile",
+          "when": "editorLangId == cmm",
+          "group": "cmm@1"
+        },
+        {
+          "command": "cmm.checkFile",
+          "when": "editorLangId == cmm",
+          "group": "cmm@2"
+        },
+        {
+          "command": "cmm.transpileFile",
+          "when": "editorLangId == cmm",
+          "group": "cmm@3"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "cmm.runFile",
+          "when": "resourceLangId == cmm",
+          "group": "cmm@1"
+        },
+        {
+          "command": "cmm.checkFile",
+          "when": "resourceLangId == cmm",
+          "group": "cmm@2"
+        },
+        {
+          "command": "cmm.transpileFile",
+          "when": "resourceLangId == cmm",
+          "group": "cmm@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "cmm.runFile",
+          "when": "editorLangId == cmm"
+        },
+        {
+          "command": "cmm.checkFile",
+          "when": "editorLangId == cmm"
+        },
+        {
+          "command": "cmm.transpileFile",
+          "when": "editorLangId == cmm"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "cmm.runFile",
+        "key": "ctrl+alt+n",
+        "mac": "ctrl+alt+n",
+        "when": "editorLangId == cmm"
+      }
+    ],
+    "taskDefinitions": [
+      {
+        "type": "cmm",
+        "required": [
+          "command",
+          "file"
+        ],
+        "properties": {
+          "command": {
+            "type": "string",
+            "enum": [
+              "run",
+              "check",
+              "transpile"
+            ],
+            "description": "The cmm subcommand to run."
+          },
+          "file": {
+            "type": "string",
+            "description": "The .cmm file. Use an absolute path such as ${file} so the Problems panel can find it."
+          },
+          "out": {
+            "type": "string",
+            "description": "transpile only: where to write the .c file. Defaults to the same name with .c."
+          },
+          "maxSteps": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "run only: --max-steps limit."
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "cmm",
+        "owner": "cmm",
+        "source": "cmm",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.+?):(\\d+):(\\d+): (lexical|syntax|semantic|runtime) error: (.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "code": 4,
+          "message": 5
+        },
+        "severity": "error"
+      }
     ]
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Highlighting, snippets and icons work everywhere. Run, Check and Transpile start the cmm compiler, so they need a trusted folder.",
+      "restrictedConfigurations": [
+        "cmm.compilerPath"
+      ]
+    },
+    "virtualWorkspaces": {
+      "supported": "limited",
+      "description": "Run, Check and Transpile need files on disk."
+    }
   }
 }
